@@ -24,14 +24,12 @@ const blurs = [1, 2, 4, 8, 16];
 
   .edge-fade[data-edge="top"] {
     --direction: to top;
-    --fade: var(--edge-fade-top, 0);
     top: 0;
     height: calc(4rem + env(safe-area-inset-top));
   }
 
   .edge-fade[data-edge="bottom"] {
     --direction: to bottom;
-    --fade: var(--edge-fade-bottom, 0);
     bottom: 0;
     height: calc(4rem + env(safe-area-inset-bottom));
   }
@@ -41,7 +39,7 @@ const blurs = [1, 2, 4, 8, 16];
   .edge-fade > * {
     position: absolute;
     inset: 0;
-    opacity: var(--fade);
+    opacity: var(--fade, 0);
   }
 
   .edge-fade-blur {
@@ -54,6 +52,14 @@ const blurs = [1, 2, 4, 8, 16];
       black calc(var(--band-start) + 40%),
       transparent calc(var(--band-start) + 60%)
     );
+  }
+
+  /* Touch devices skip the backdrop blur: recompositing five blurred layers per edge on every
+     scroll frame stutters on mid-range phone GPUs. The tint alone still fades the content. */
+  @media (hover: none) {
+    .edge-fade-blur {
+      display: none;
+    }
   }
 
   .edge-fade-blur:nth-last-child(2) {
@@ -79,16 +85,29 @@ const blurs = [1, 2, 4, 8, 16];
 
 <script>
   // Each fade shows once 120px of page lies past its edge, so neither covers the first or last
-  // lines at rest. The values live on <html>; the router replaces its attributes on every
-  // navigation, so each page load recomputes them.
+  // lines at rest. The value is set on the fade itself, not <html>: a custom property on the root
+  // restyles the whole page every scroll frame. The router swaps the fades on navigation, so each
+  // page load finds them again.
   const root = document.documentElement;
   let frame = 0;
+  let top: HTMLElement | null = null;
+  let bottom: HTMLElement | null = null;
+
+  function clamp(value: number) {
+    return String(Math.min(Math.max(value, 0), 1));
+  }
 
   function update() {
     frame = 0;
     const below = root.scrollHeight - window.innerHeight - window.scrollY;
-    root.style.setProperty("--edge-fade-top", String(Math.min(Math.max(window.scrollY / 120, 0), 1)));
-    root.style.setProperty("--edge-fade-bottom", String(Math.min(Math.max(below / 120, 0), 1)));
+    top?.style.setProperty("--fade", clamp(window.scrollY / 120));
+    bottom?.style.setProperty("--fade", clamp(below / 120));
+  }
+
+  function attach() {
+    top = document.querySelector<HTMLElement>('.edge-fade[data-edge="top"]');
+    bottom = document.querySelector<HTMLElement>('.edge-fade[data-edge="bottom"]');
+    update();
   }
 
   function schedule() {
@@ -98,6 +117,6 @@ const blurs = [1, 2, 4, 8, 16];
   window.addEventListener("scroll", schedule, { passive: true });
   window.addEventListener("resize", schedule, { passive: true });
   new ResizeObserver(schedule).observe(root);
-  document.addEventListener("astro:page-load", update);
-  update();
+  document.addEventListener("astro:page-load", attach);
+  attach();
 </script>

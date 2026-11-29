@@ -185,12 +185,14 @@ Use semantic tokens for every interface color. The guestbook's own palette
   (`z-40`), 4rem plus the safe area, at the top and bottom of the viewport.
   - A progressive blur: five backdrop-blur layers (1, 2, 4, 8, 16px), each
     masked to a band 20% closer to the edge, so the blur grows toward the edge
-    without visible steps.
+    without visible steps. Touch devices (`hover: none`) skip the blur
+    layers and keep only the tint: recompositing ten blurred full-width
+    layers on every scroll frame stutters on mid-range phone GPUs.
   - A tint of `--background` that eases in on a smoothstep curve, from clear
     on the page side to the full canvas at the edge.
   - Scroll drives the opacity: each strip reaches full strength once 120px of
-    page lies past its edge (`--edge-fade-top`, `--edge-fade-bottom` on
-    `<html>`). At the top of a page the top strip is invisible, and at the end
+    page lies past its edge (`--fade`, set on each strip; a custom property
+    on `<html>` would restyle the whole page every scroll frame). At the top of a page the top strip is invisible, and at the end
     the bottom strip is gone, so neither covers the first or last lines at
     rest. Without JavaScript neither shows.
   - Opacity sits on each layer, never the wrapper, since an ancestor with

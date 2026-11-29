@@ -10,7 +10,10 @@ onMount(() => {
 
   if (typeof window === "undefined") return;
 
+  let frame = 0;
+
   function calculateScrollProgress() {
+    frame = 0;
     const el = document.documentElement;
     const scrollTop = el.scrollTop || document.body.scrollTop;
     const scrollHeight = el.scrollHeight || document.body.scrollHeight;
@@ -18,11 +21,16 @@ onMount(() => {
     width = Number.isFinite(percent) ? percent : 0;
   }
 
-  window.addEventListener("scroll", calculateScrollProgress);
+  function schedule() {
+    if (frame === 0) frame = requestAnimationFrame(calculateScrollProgress);
+  }
+
+  window.addEventListener("scroll", schedule, { passive: true });
   calculateScrollProgress();
 
   return () => {
-    window.removeEventListener("scroll", calculateScrollProgress);
+    window.removeEventListener("scroll", schedule);
+    cancelAnimationFrame(frame);
   };
 });
 </script>

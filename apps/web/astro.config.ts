@@ -94,6 +94,10 @@ export default defineConfig({
       project: SENTRY_PROJECT,
       authToken: SENTRY_AUTH_TOKEN,
       telemetry: false,
+      bundleSizeOptimizations: {
+        excludeDebugStatements: true,
+        excludeTracing: true,
+      },
     }),
     (await import("@playform/compress")).default(),
   ],
