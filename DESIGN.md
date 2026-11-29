@@ -179,7 +179,8 @@ Use semantic tokens for every interface color. The guestbook's own palette
   the bar is centered. The button opens a top sheet titled "Menu" that lists the same
   links as 44px rows with the current page marked; choosing a link closes it.
 - **Surface:** the guestbook topbar recipe: page color at 85%, a 12px backdrop
-  blur, and a 10px radius in both states. Apart from the edge fades, this is
+  blur (with the `-webkit-` prefix Safari before 18 needs, which Tailwind
+  does not emit), and a 10px radius in both states. Apart from the edge fades, this is
   the only blurred surface.
 - **Edge fades:** `EdgeFade.astro` draws a fixed, non-interactive strip
   (`z-40`), 4rem plus the safe area, at the top and bottom of the viewport.
@@ -294,7 +295,12 @@ Use semantic tokens for every interface color. The guestbook's own palette
   - The nav bar is its own snapshot (`site-nav`) and swaps without fading.
     The edge fades belong to the page snapshot, which keeps their blur.
     The current-page fill is a separate `nav-pill` snapshot that slides to
-    the new link in 360ms; link labels (`nav-label` class) sit above it.
+    the new link in 360ms; link labels (`nav-<id>` names, listed one by one
+    because Firefox and older Safari lack `view-transition-class`) sit above it.
+  - Browsers without View Transitions (Firefox before 144, Safari before 18,
+    older Chromium) get the same fill slide from `Navbar.svelte`, which keeps
+    the old fill's rect on `astro:before-swap` and animates the new one from
+    it with the Web Animations API. The page itself swaps without the rise.
   - Content inside the page never staggers in.
 - `prefers-reduced-motion` removes transitions and every view-transition
   animation.

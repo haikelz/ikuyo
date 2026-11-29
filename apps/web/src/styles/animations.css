@@ -58,7 +58,12 @@ html[data-astro-transition="back"]::view-transition-new(root) {
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-::view-transition-group(.nav-label) {
+/* Labels are listed by name, not view-transition-class, which Firefox and Safari before 18.2 lack. */
+::view-transition-group(nav-home-btn),
+::view-transition-group(nav-about-btn),
+::view-transition-group(nav-works-btn),
+::view-transition-group(nav-notes-btn),
+::view-transition-group(nav-photos-btn) {
   z-index: 1;
 }
 

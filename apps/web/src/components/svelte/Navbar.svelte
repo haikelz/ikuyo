@@ -1,3 +1,16 @@
+<script lang="ts" module>
+// Browsers without View Transitions (Firefox before 144, Safari before 18, older Chromium) swap the
+// page instantly, so the current-page fill would jump. Its rect is kept here before the swap and the
+// new fill slides from it after the island mounts (FLIP).
+let pillFrom: DOMRect | null = null;
+
+if (typeof document !== "undefined" && !("startViewTransition" in document)) {
+  document.addEventListener("astro:before-swap", () => {
+    pillFrom = document.querySelector("[data-nav-pill]")?.getBoundingClientRect() ?? null;
+  });
+}
+</script>
+
 <script lang="ts">
 import {
   buttonVariants,
@@ -58,8 +71,30 @@ function handleScroll() {
   }
 }
 
+function slidePill() {
+  const from = pillFrom;
+  pillFrom = null;
+  const pill = document.querySelector<HTMLElement>("[data-nav-pill]");
+  if (!from || !pill || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const to = pill.getBoundingClientRect();
+  if (!to.width || (from.left === to.left && from.width === to.width)) return;
+
+  pill.animate(
+    [
+      {
+        transformOrigin: "0 0",
+        transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`,
+      },
+      { transformOrigin: "0 0", transform: "none" },
+    ],
+    { duration: 360, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+  );
+}
+
 onMount(() => {
   atTop = window.scrollY < 10;
+  slidePill();
   window.addEventListener("scroll", handleScroll, { passive: true });
 
   return () => {
@@ -82,7 +117,7 @@ onMount(() => {
   aria-label="Primary"
   style="view-transition-name: site-nav"
   class={cn(
-    "fixed inset-x-0 top-[max(1rem,env(safe-area-inset-top))] z-50 mr-4 ml-auto flex w-fit items-center justify-between gap-1 rounded-lg border bg-background/85 py-1 pr-1 pl-1.5 backdrop-blur-[12px] transition-[translate,min-width,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:mx-auto sm:py-0 sm:pl-0",
+    "fixed inset-x-0 top-[max(1rem,env(safe-area-inset-top))] z-50 mr-4 ml-auto flex w-fit items-center justify-between gap-1 rounded-lg border bg-background/85 py-1 pr-1 pl-1.5 backdrop-blur-[12px] [-webkit-backdrop-filter:blur(12px)] transition-[translate,min-width,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:mx-auto sm:py-0 sm:pl-0",
     atTop
       ? "min-w-[calc(100%-2rem)] border-transparent shadow-none sm:min-w-[min(39rem,calc(100%-3rem))]"
       : "min-w-24 border-border shadow-panel sm:min-w-76",
@@ -107,20 +142,23 @@ onMount(() => {
           href={item.path === "/" ? "/" : `${item.path}/`}
           aria-current={active ? "page" : undefined}
           class={cn(
-            "relative isolate block rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap no-underline transition-colors",
+            "relative block rounded-md px-2.5 py-1.5 text-sm font-medium whitespace-nowrap no-underline transition-colors",
             active ? "text-foreground" : linkState(false),
           )}
         >
           <!-- The current-page fill is its own snapshot; between routes it slides to the new link.
-               Labels keep their own snapshots and sit above it (see animations.css). -->
+               Labels keep their own snapshots and sit above it (see animations.css). Without View
+               Transitions, slidePill() runs the same slide; the links set no stacking context, so the
+               fill's -z-10 keeps it under every label, not just its own. -->
           {#if active}
             <span
               aria-hidden="true"
+              data-nav-pill
               class="absolute inset-0 -z-10 rounded-md bg-secondary"
               style="view-transition-name: nav-pill"
             ></span>
           {/if}
-          <span style="view-transition-name: nav-{item.cy}; view-transition-class: nav-label">{item.label}</span>
+          <span style="view-transition-name: nav-{item.cy}">{item.label}</span>
         </a>
       </li>
     {/each}
