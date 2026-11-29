@@ -23,7 +23,7 @@ each card includes an image.
 
 - Add AhsanXpress and SPMB Universitas Cakrawala narratives grounded in the
   existing Shidiq Membangun Indonesia and Dibimbing experience content.
-- Add Catatpro, KelolaSurat, and Shidiq Membangun Indonesia Landing Page with
+- Add Catatpro, KelolaSurat, and Shidiq Membangun Indonesia Company Profile with
   editable lorem ipsum content.
 - Existing works default to personal; `/works` groups company projects first.
 - The homepage shows company projects only, and every project card uses a
