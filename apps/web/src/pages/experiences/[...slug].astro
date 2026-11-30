@@ -1,4 +1,6 @@
 ---
+import ArticleMeta from "@/components/ArticleMeta.astro";
+import PageHeader from "@/components/PageHeader.astro";
 import BackButton from "@/components/svelte/BackButton.svelte";
 import ReadingIndicator from "@/components/svelte/ReadingIndicator.svelte";
 import TOC from "@/components/svelte/TOC.svelte";
@@ -20,6 +22,7 @@ export async function getStaticPaths() {
 const { item } = Astro.props;
 const { Content, headings } = await render(item);
 const slug = sanitizeSlug(item.id);
+const noteTags = new Set((await getCollection("notes")).flatMap((note) => note.data.tags));
 ---
 
 <Layout
@@ -32,41 +35,26 @@ const slug = sanitizeSlug(item.id);
   tags={item.data.stack ?? [item.data.position, "Experience"]}
 >
   <ReadingIndicator client:only="svelte" />
-  <div class="mx-auto w-full">
+  <div class="mx-auto w-full min-w-0">
     <BackButton label="back to experiences" client:only="svelte" />
-    <article class="w-full max-w-full">
-      <header class="mb-14">
-        <p
-          class="mb-3 mt-8 text-sm font-medium text-muted-foreground"
-        >
-          Case study
-        </p>
-        <h1
-          class="mt-0 mb-4 text-2xl leading-tight text-foreground md:text-3xl"
-        >
-          {item.data.company}
-        </h1>
-        <p
-          data-cy="experience-position"
-          class="mb-2 text-lg sm:text-xl text-foreground text-pretty"
-        >
-          {item.data.position}
-        </p>
-        <div class="mt-6 border-y border-border py-4">
-          <p class="mb-0 text-sm text-muted-foreground tabular-nums">
-            {item.data.startDate} &ndash; {item.data.endDate}
-          </p>
-        </div>
-      </header>
-      <section
-        data-cy="experience-highlights"
-        class="mb-14 border-b border-border"
+    <article>
+      <PageHeader title={item.data.company} eyebrow="Case study">
+        {item.data.description}
+      </PageHeader>
+      <ArticleMeta
+        tags={(item.data.stack ?? []).map((tag) => ({
+          label: tag,
+          href: noteTags.has(tag) ? `/tags/${tag}/` : undefined,
+        }))}
       >
+        <span data-cy="experience-position">{item.data.position}</span> · <span class="tabular-nums">{item.data.startDate} – {item.data.endDate}</span>
+      </ArticleMeta>
+      <section data-cy="experience-highlights" class="mb-12 border-b border-border">
         <h2 class="sr-only">Highlights</h2>
         <ul class="m-0 list-none p-0" role="list">
           {
             item.data.highlights.map((highlight, index) => (
-              <li class="grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-x-3 border-t border-border py-5 sm:grid-cols-[3rem_minmax(0,1fr)] sm:gap-x-5">
+              <li class="grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-x-3 border-t border-border py-5 first:border-t-0 sm:grid-cols-[3rem_minmax(0,1fr)] sm:gap-x-5">
                 <span class="self-start pt-1 text-xs tabular-nums text-muted-foreground">
                   {String(index + 1).padStart(2, "0")}
                 </span>
@@ -78,16 +66,14 @@ const slug = sanitizeSlug(item.id);
           }
         </ul>
       </section>
-      <div
-        class="prose max-w-full w-full prose-code:text-sm prose-pre:bg-muted prose-pre:border prose-pre:border-border prose-headings:scroll-mt-24 prose-headings:text-balance"
-      >
+      <div class="prose max-w-none">
         <Content />
       </div>
     </article>
   </div>
   {
-    headings && headings.length > 0 ? (
-      <TOC headings={headings} client:only="svelte" />
+    headings.length > 0 ? (
+      <TOC slot="floating" headings={headings} client:only="svelte" />
     ) : null
   }
 </Layout>
