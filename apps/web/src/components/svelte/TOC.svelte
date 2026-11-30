@@ -1,7 +1,8 @@
 <script lang="ts">
 import { buildHierarchy } from "@/helpers/hierarchy";
 import type { HeadingTocProps } from "@/types";
-import { Button, Sheet, SheetContent, SheetHeader, SheetTitle } from "@ikuyo/ui";
+import { Button } from "@ikuyo/ui/button";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@ikuyo/ui/sheet";
 import { List, X } from "lucide-svelte";
 import { onMount } from "svelte";
 import TOCHeading from "./TOCHeading.svelte";

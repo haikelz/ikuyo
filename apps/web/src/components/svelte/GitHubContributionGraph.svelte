@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@ikuyo/ui";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@ikuyo/ui/select";
 import { onMount } from "svelte";
 import OpenToWorkBadge from "./OpenToWorkBadge.svelte";
 

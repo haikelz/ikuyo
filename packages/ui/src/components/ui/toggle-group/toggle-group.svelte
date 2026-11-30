@@ -1,5 +1,5 @@
 <script lang="ts" module>
-import { toggleVariants } from "@ikuyo/ui";
+import { toggleVariants } from "../toggle";
 import { getContext, setContext } from "svelte";
 import type { VariantProps } from "tailwind-variants";
 

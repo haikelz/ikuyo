@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Button } from "@ikuyo/ui";
+import { Button } from "@ikuyo/ui/button";
 import { Heart } from "lucide-svelte";
 import { onMount } from "svelte";
 import { api } from "@/configs/ky";

@@ -2,7 +2,7 @@
 import { api } from "@/configs/ky";
 import { hideProfanity } from "@/helpers/profanity";
 import type { GuestbookProps } from "@/types";
-import { Alert, AlertDescription, AlertTitle } from "@ikuyo/ui";
+import { Alert, AlertDescription, AlertTitle } from "@ikuyo/ui/alert";
 import { format } from "date-fns";
 import { Info, MessageSquare, TriangleAlert } from "lucide-svelte";
 import { onMount } from "svelte";

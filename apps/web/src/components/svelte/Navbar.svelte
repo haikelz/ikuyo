@@ -12,16 +12,10 @@ if (typeof document !== "undefined" && !("startViewTransition" in document)) {
 </script>
 
 <script lang="ts">
-import {
-  buttonVariants,
-  cn,
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@ikuyo/ui";
-import { Menu } from "lucide-svelte";
+// No @ikuyo/ui here: this island hydrates on every page, and the bits-ui Sheet and tailwind-merge
+// were most of the JavaScript each page loaded. The menu is a native <dialog>; classes never
+// conflict, so joining them is enough.
+import { Menu, X } from "lucide-svelte";
 import { onMount } from "svelte";
 import ToggleTheme from "./ToggleTheme.svelte";
 
@@ -43,7 +37,26 @@ const linkState = (active: boolean) =>
     ? "bg-secondary text-foreground"
     : "text-muted-foreground hover:bg-accent hover:text-foreground";
 
+const cn = (...classes: (string | false | undefined)[]) => classes.filter(Boolean).join(" ");
+
 let menuOpen = $state(false);
+
+function modal(dialog: HTMLDialogElement) {
+  dialog.showModal();
+  dialog.querySelector<HTMLElement>("[aria-current=page]")?.focus();
+}
+
+let menuButton: HTMLButtonElement;
+
+function closeMenu() {
+  menuOpen = false;
+}
+
+// Safari does not focus a button on click, so the dialog has nothing to hand focus back to.
+function onMenuClose() {
+  closeMenu();
+  menuButton.focus();
+}
 let isVisible = $state(true);
 let atTop = $state(true);
 let lastScrollY = $state(0);
@@ -173,40 +186,103 @@ onMount(() => {
       aria-hidden="true"
     ></span>
     <ToggleTheme />
-    <Sheet bind:open={menuOpen}>
-      <SheetTrigger
-        data-cy="menu-btn"
-        aria-label="Open menu"
-        class={buttonVariants({ variant: "ghost", size: "icon-sm", class: "sm:hidden" })}
+    <button
+      type="button"
+      bind:this={menuButton}
+      data-cy="menu-btn"
+      aria-label="Open menu"
+      aria-haspopup="dialog"
+      aria-expanded={menuOpen}
+      onclick={() => (menuOpen = true)}
+      class="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none select-none hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-expanded:bg-accent aria-expanded:text-foreground sm:hidden"
+    >
+      <Menu class="size-4" aria-hidden="true" />
+    </button>
+    {#if menuOpen}
+      <!-- Escape closes the dialog through keydown as well as natively, so a second press after
+           Chrome's cancel cooldown, or a scripted key, still closes it; onMenuClose hands focus
+           back to the menu button. A click on the backdrop lands on the dialog itself, since the
+           panel fills it. -->
+      <dialog
+        use:modal
+        aria-labelledby="site-menu-title"
+        onclose={onMenuClose}
+        onkeydown={(event) => {
+          if (event.key !== "Escape") return;
+          event.preventDefault();
+          event.currentTarget.close();
+        }}
+        onclick={(event) => event.target === event.currentTarget && event.currentTarget.close()}
+        class="site-menu m-0 mb-auto max-h-dvh w-full max-w-none rounded-b-lg border-b border-border bg-popover p-0 pt-[env(safe-area-inset-top)] text-sm text-popover-foreground shadow-panel"
       >
-        <Menu class="size-4" aria-hidden="true" />
-      </SheetTrigger>
-      <SheetContent
-        side="top"
-        class="rounded-b-lg pt-[env(safe-area-inset-top)]"
-      >
-        <SheetHeader class="px-5 pt-5 pb-2">
-          <SheetTitle class="text-lg leading-8">Menu</SheetTitle>
-        </SheetHeader>
-        <ul class="m-0 flex list-none flex-col gap-0.5 px-3 pt-0 pb-4">
-          {#each navList as item}
-            {@const active = isActive(item.path)}
-            <li>
-              <a
-                href={item.path === "/" ? "/" : `${item.path}/`}
-                aria-current={active ? "page" : undefined}
-                onclick={() => (menuOpen = false)}
-                class={cn(
-                  "block rounded-md px-2 py-2.5 text-base font-medium no-underline transition-colors",
-                  linkState(active),
-                )}
-              >
-                {item.label}
-              </a>
-            </li>
-          {/each}
-        </ul>
-      </SheetContent>
-    </Sheet>
+        <div class="relative">
+          <div class="px-5 pt-5 pb-2">
+            <h2 id="site-menu-title" class="m-0 font-sans text-lg leading-8 font-medium">Menu</h2>
+          </div>
+          <button
+            type="button"
+            aria-label="Close"
+            onclick={(event) => event.currentTarget.closest("dialog")?.close()}
+            class="absolute top-4 right-4 inline-flex size-8 items-center justify-center rounded-md border border-border bg-card shadow-xs transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <X class="size-4" aria-hidden="true" />
+          </button>
+          <ul class="m-0 flex list-none flex-col gap-0.5 px-3 pt-0 pb-4">
+            {#each navList as item}
+              {@const active = isActive(item.path)}
+              <li>
+                <a
+                  href={item.path === "/" ? "/" : `${item.path}/`}
+                  aria-current={active ? "page" : undefined}
+                  onclick={closeMenu}
+                  class={cn(
+                    "block rounded-md px-2 py-2.5 text-base font-medium no-underline transition-colors outline-none focus-visible:outline-2 focus-visible:outline-ring",
+                    linkState(active),
+                  )}
+                >
+                  {item.label}
+                </a>
+              </li>
+            {/each}
+          </ul>
+        </div>
+      </dialog>
+    {/if}
   </div>
 </nav>
+
+<style>
+  .site-menu::backdrop {
+    background: rgb(0 0 0 / 0.8);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+
+  .site-menu[open] {
+    animation: site-menu-in 200ms ease-in-out;
+  }
+
+  .site-menu[open]::backdrop {
+    animation: site-menu-fade 200ms ease-in-out;
+  }
+
+  @keyframes site-menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-2.5rem);
+    }
+  }
+
+  @keyframes site-menu-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-menu[open],
+    .site-menu[open]::backdrop {
+      animation: none;
+    }
+  }
+</style>

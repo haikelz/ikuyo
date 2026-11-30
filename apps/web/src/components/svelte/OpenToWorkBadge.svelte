@@ -1,13 +1,13 @@
 <script lang="ts">
+import { badgeVariants } from "@ikuyo/ui/badge";
 import {
-  badgeVariants,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@ikuyo/ui";
+} from "@ikuyo/ui/dialog";
 
 const jobPreferences = [
   "Fullstack Developer",

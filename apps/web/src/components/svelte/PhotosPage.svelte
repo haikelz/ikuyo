@@ -1,5 +1,5 @@
 <script lang="ts">
-import { ToggleGroup, ToggleGroupItem } from "@ikuyo/ui";
+import { ToggleGroup, ToggleGroupItem } from "@ikuyo/ui/toggle-group";
 import { LayoutDashboard, LayoutGrid } from "lucide-svelte";
 import { fade } from "svelte/transition";
 import PhotoGrid from "./PhotoGrid.svelte";

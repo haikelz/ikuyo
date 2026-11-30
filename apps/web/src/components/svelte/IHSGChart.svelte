@@ -1,29 +1,15 @@
 <script lang="ts">
 import { api } from "@/configs/ky";
 import type { MarketCode, MarketDataset } from "@/types";
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-  Badge,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  Separator,
-  Toggle,
-  ToggleGroup,
-  ToggleGroupItem,
-} from "@ikuyo/ui";
+import { Alert, AlertDescription, AlertTitle } from "@ikuyo/ui/alert";
+import { Badge } from "@ikuyo/ui/badge";
+import { Button } from "@ikuyo/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@ikuyo/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@ikuyo/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@ikuyo/ui/select";
+import { Separator } from "@ikuyo/ui/separator";
+import { Toggle } from "@ikuyo/ui/toggle";
+import { ToggleGroup, ToggleGroupItem } from "@ikuyo/ui/toggle-group";
 import { AreaChart, LineChart } from "layerchart";
 import {
   Activity,

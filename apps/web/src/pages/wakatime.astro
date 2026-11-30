@@ -5,7 +5,7 @@ import { api } from "@/configs/ky";
 import Layout from "@/layouts/Layout.astro";
 import type { WakatimeStatsProps } from "@/types";
 import { BACKEND_API_URL } from "@/utils/env";
-import { Alert, AlertDescription, AlertTitle } from "@ikuyo/ui";
+import { Alert, AlertDescription, AlertTitle } from "@ikuyo/ui/alert";
 import { AlertTriangle } from "lucide-svelte";
 
 async function fetchStats(range?: string): Promise<WakatimeStatsProps> {

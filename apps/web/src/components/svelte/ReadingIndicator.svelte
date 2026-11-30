@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Progress } from "@ikuyo/ui";
+import { Progress } from "@ikuyo/ui/progress";
 import { onMount } from "svelte";
 
 let width = $state(0);

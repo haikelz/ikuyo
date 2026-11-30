@@ -3,9 +3,8 @@ export type Side = "top" | "right" | "bottom" | "left";
 </script>
 
 <script lang="ts">
-  import { Cancel01Icon } from "@hugeicons/core-free-icons";
-  import { HugeiconsIcon } from "@hugeicons/svelte";
-  import { Button } from "@ikuyo/ui";
+  import { X } from "lucide-svelte";
+  import { Button } from "../button";
   import { Dialog as SheetPrimitive } from "bits-ui";
   import type { ComponentProps, Snippet } from "svelte";
   import { cn, type WithoutChildrenOrChild } from "../../../lib/utils";
@@ -52,7 +51,7 @@ export type Side = "top" | "right" | "bottom" | "left";
             size="icon-sm"
             {...props}
           >
-            <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+            <X strokeWidth={2} aria-hidden="true" />
             <span class="sr-only">Close</span>
           </Button>
         {/snippet}

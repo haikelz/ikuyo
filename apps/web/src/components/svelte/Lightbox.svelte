@@ -1,5 +1,6 @@
 <script lang="ts">
-import { Button, Dialog, DialogContent, DialogTitle } from "@ikuyo/ui";
+import { Button } from "@ikuyo/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@ikuyo/ui/dialog";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-svelte";
 import { optimizeUrl } from "@/utils/image";
 

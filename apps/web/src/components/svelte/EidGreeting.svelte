@@ -1,5 +1,5 @@
 <script lang="ts">
-import { ToggleGroup, ToggleGroupItem } from "@ikuyo/ui";
+import { ToggleGroup, ToggleGroupItem } from "@ikuyo/ui/toggle-group";
 
 type Lang = "id" | "en";
 

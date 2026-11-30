@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Button } from "@ikuyo/ui";
+import { Button } from "@ikuyo/ui/button";
 import { ArrowLeftIcon } from "lucide-svelte";
 
 let { label } = $props<{ label: string }>();

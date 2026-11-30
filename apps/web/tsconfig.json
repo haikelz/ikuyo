@@ -8,6 +8,7 @@
     "paths": {
       "@/*": ["./src/*"],
       "@ikuyo/ui": ["../../packages/ui/index.ts"],
+      "@ikuyo/ui/utils": ["../../packages/ui/src/lib/utils.ts"],
       "@ikuyo/ui/*": ["../../packages/ui/src/components/ui/*"]
     },
     "jsx": "react-jsx",

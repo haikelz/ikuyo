@@ -121,10 +121,13 @@ Use semantic tokens for every interface color. The guestbook's own palette
 
 - `PageHeader.astro`: muted label, page title, and a muted, justified
   description across the column.
-- Notes and Works detail pages use the same `PageHeader`, with the record's
-  description, then `ArticleMeta.astro`: a metadata line (author, `<time>`
-  date, reading time, Preview and Source) and `#tag` links between
-  hairlines.
+- Notes, Works, and Experience detail pages use the same `PageHeader`, with
+  the record's description, then `ArticleMeta.astro`: a metadata line (author,
+  `<time>` date, reading time, Preview and Source; for an experience, the role
+  and its dates) and `#tag` links between hairlines (an experience's stack,
+  linked when a note shares the tag). Experiences then list numbered
+  highlights directly under the metadata band, whose bottom hairline is the
+  list's first divider.
 
 ### Buttons and links
 
@@ -178,6 +181,11 @@ Use semantic tokens for every interface color. The guestbook's own palette
   so the scrolled pill sits at the top right and shrinks toward it; from `sm`
   the bar is centered. The button opens a top sheet titled "Menu" that lists the same
   links as 44px rows with the current page marked; choosing a link closes it.
+- **No shared primitives in the bar:** the navbar hydrates on every page, so
+  its menu sheet is a native modal `<dialog>` and its theme toggle a small
+  menu button (`role="menu"`, arrow keys, Escape) styled like the overlay
+  surface below. Neither loads bits-ui or tailwind-merge; pages without
+  other islands ship about 72 KB of gzipped JavaScript.
 - **Surface:** the guestbook topbar recipe: page color at 85%, a 12px backdrop
   blur (with the `-webkit-` prefix Safari before 18 needs, which Tailwind
   does not emit), and a 10px radius in both states. Apart from the edge fades, this is
@@ -215,7 +223,8 @@ Use semantic tokens for every interface color. The guestbook's own palette
 - Dialogs, sheets, select menus, and chart tooltips use the overlay surface:
   `--popover`, a divider border, and `shadow-panel`. The `@ikuyo/ui`
   `DialogContent` (10px radius), `SheetContent`, and `SelectContent` carry it,
-  so call sites set layout only, never the surface. Every dialog and sheet
+  so call sites set layout only, never the surface. The navbar's native menu
+  sheet and theme menu repeat the same classes by hand. Every dialog and sheet
   shares the primitives' overlay: black at 80% with a light blur.
 
 ### Charts
@@ -232,7 +241,7 @@ Use semantic tokens for every interface color. The guestbook's own palette
 
 ### Table of contents
 
-- Notes and Works detail pages fill the column. At `2xl` a fixed `w-56` rail
+- Notes, Works, and Experience detail pages fill the column. At `2xl` a fixed `w-56` rail
   sits outside it; below `2xl` a labelled button opens the sheet. Section
   links stay quiet and gain contrast on hover and focus.
 

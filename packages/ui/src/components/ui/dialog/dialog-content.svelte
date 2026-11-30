@@ -1,7 +1,7 @@
 <script lang="ts">
-import { Cancel01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/svelte";
-import { Button, cn, type WithoutChildrenOrChild } from "@ikuyo/ui";
+import { X } from "lucide-svelte";
+import { Button } from "../button";
+import { cn, type WithoutChildrenOrChild } from "../../../lib/utils";
 import { Dialog as DialogPrimitive } from "bits-ui";
 import type { ComponentProps, Snippet } from "svelte";
 import * as Dialog from ".";
@@ -42,7 +42,7 @@ let {
             size="icon-sm"
             {...props}
           >
-            <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
+            <X strokeWidth={2} aria-hidden="true" />
             <span class="sr-only">Close</span>
           </Button>
         {/snippet}
