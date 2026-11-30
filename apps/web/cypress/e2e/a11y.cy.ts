@@ -37,12 +37,11 @@ const routeTemplates = [
   "/tags/linux",
   "/photos",
   "/guestbook",
-  "/now",
-  "/uses",
+  "/about",
+  "/tools",
   "/wakatime",
   "/ihsg",
   "/eid-al-fitr",
-  "/design-system",
   "/404",
 ];
 
@@ -91,7 +90,17 @@ describe("Keyboard interactions", () => {
       "aria-current",
       "page",
     );
-    cy.get('button[aria-label^="Switch to"]').first().should("have.attr", "aria-pressed");
+    cy.get('astro-island[component-url*="Navbar"]').should("not.have.attr", "ssr");
+    cy.get('[data-cy="theme-toggle"]:visible')
+      .should("have.attr", "aria-haspopup", "menu")
+      .and("have.attr", "aria-expanded", "false")
+      .click();
+    cy.get('[data-cy="theme-toggle"]:visible').should("have.attr", "aria-expanded", "true");
+    cy.get('[role="menu"] [role="menuitemradio"][aria-checked="true"]').should("have.length", 1);
+    cy.focused().should("have.attr", "aria-checked", "true");
+    cy.focused().type("{esc}");
+    cy.get('[role="menu"]').should("not.exist");
+    cy.focused().should("have.attr", "data-cy", "theme-toggle");
   });
 });
 

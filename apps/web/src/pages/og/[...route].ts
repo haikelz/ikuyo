@@ -53,7 +53,7 @@ const fontBold =
 
 export const { getStaticPaths, GET } = await OGImageRoute({
   pages,
-  getImageOptions: (path, page: (typeof pages)[string]) => {
+  getImageOptions: (_path, page: (typeof pages)[string]) => {
     return {
       title: page.title.toUpperCase(),
       description: "ekel.dev - Product/Devops",

@@ -11,18 +11,18 @@ describe("Primary navigation", () => {
     cy.get('nav[aria-label="Primary"] a[aria-label="Home"] img').should("be.visible");
 
     cy.get('[data-cy="menu-btn"]').should("be.visible").click();
-    cy.get('[role="dialog"]').within(() => {
+    cy.get("dialog[open]").within(() => {
       cy.contains("Menu").should("be.visible");
       cy.get("a").should("have.length", 5);
       cy.contains("a", "Notes").should("have.attr", "aria-current", "page");
     });
 
     cy.focused().type("{esc}");
-    cy.get('[role="dialog"]').should("not.exist");
+    cy.get("dialog").should("not.exist");
     cy.focused().should("have.attr", "data-cy", "menu-btn");
 
     cy.get('[data-cy="menu-btn"]').click();
-    cy.get('[role="dialog"]').contains("a", "Works").click();
+    cy.get("dialog[open]").contains("a", "Works").click();
     cy.location("pathname").should("eq", "/works/");
   });
 
@@ -55,7 +55,9 @@ describe("Navigation surface", () => {
           // 0.7 leaves room for the ~23rem five-link row against the 39rem top bar.
           expect(rect.width).to.be.lessThan(topWidth * 0.7);
           // Phones keep the pill on the right gutter; from sm it stays centered.
-          if (width < 640) expect(rect.right).to.be.closeTo(width - 16, 1);
+          // clientWidth leaves out a classic scrollbar, which some headless browsers draw.
+          const viewport = $pill[0].ownerDocument.documentElement.clientWidth;
+          if (width < 640) expect(rect.right).to.be.closeTo(viewport - 16, 1);
         });
       });
       cy.scrollTo(0, 0);

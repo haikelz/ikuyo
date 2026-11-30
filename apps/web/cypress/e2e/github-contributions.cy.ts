@@ -22,9 +22,9 @@ function interceptContributions(response: unknown = contributionResponse) {
 }
 
 describe("Homepage GitHub contributions", () => {
-  // Calendar-only tests below are skipped while the homepage shows the temporary banner
-  // instead of the calendar; un-skip them when the calendar returns.
-  it("puts the open-to-work badge above the intro and the banner at the card's bottom", () => {
+  // Calendar-only tests below are skipped while the homepage has no calendar; un-skip them
+  // when it returns.
+  it("puts the open-to-work badge above the intro without overflowing the page", () => {
     cy.visit("/");
     // Instant scrolling so screenshots capture the scrolled position.
     cy.get("html").invoke("css", "scroll-behavior", "auto");
@@ -42,31 +42,9 @@ describe("Homepage GitHub contributions", () => {
           });
         });
       cy.screenshot(`home-badge-${width}`, { capture: "viewport" });
-      if (width < 768) {
-        // The banner is a desktop flourish; phones skip it.
-        cy.get('[data-cy="home-banner"]').should("not.be.visible");
-      } else {
-        cy.get('[data-cy="home-banner"]')
-          .scrollIntoView()
-          .should("be.visible")
-          .and(($banner) => {
-            const banner = $banner[0] as HTMLImageElement;
-            const rect = banner.getBoundingClientRect();
-            const footer = banner.ownerDocument.querySelector("footer")!.getBoundingClientRect();
-            const panel = banner.ownerDocument
-              .querySelector('[data-cy="experience"]')!
-              .getBoundingClientRect();
-            expect(banner.naturalWidth).to.be.greaterThan(0);
-            expect(rect.width).to.be.at.most(320);
-            // Right-aligned with the content column and resting on the footer's top divider.
-            expect(rect.right).to.be.closeTo(panel.right, 1);
-            expect(footer.top - rect.bottom).to.be.closeTo(0, 1);
-          });
-      }
       cy.document().then((document) => {
         expect(document.documentElement.scrollWidth).to.eq(document.documentElement.clientWidth);
       });
-      cy.screenshot(`home-banner-${width}`, { capture: "viewport" });
     }
   });
 
@@ -257,7 +235,8 @@ describe("Homepage GitHub contributions", () => {
         const item = $item[0].getBoundingClientRect();
         const body = $item[0].closest('[data-cy="job-preferences-body"]')!.getBoundingClientRect();
         expect(item.top).to.be.at.least(body.top);
-        expect(item.bottom).to.be.at.most(body.bottom);
+        // Scrolling to the bottom can stop half a pixel short.
+        expect(item.bottom).to.be.at.most(body.bottom + 1);
       });
     cy.get('[role="dialog"]').contains("button", "Close").should("be.visible");
     cy.screenshot("job-preferences/dialog-mobile-scrolled", { capture: "viewport" });

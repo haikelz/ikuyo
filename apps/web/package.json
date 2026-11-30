@@ -10,7 +10,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "open": "cypress open",
-    "test": "start-server-and-test dev http://localhost:3000 'cypress run'",
+    "test": "start-server-and-test 'astro preview --ignore-lock' http://localhost:3000 'ELECTRON_EXTRA_LAUNCH_ARGS=--ozone-platform=headless cypress run'",
     "lhci:mobile": "lhci autorun",
     "lhci:desktop": "lhci autorun --collect.settings.preset=desktop",
     "lint:biome": "biome check .",

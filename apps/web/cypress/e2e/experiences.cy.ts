@@ -1,18 +1,13 @@
-const experiencePaths = [
-  "/experiences/undisclosed-1",
-  "/experiences/linkupcareer",
-  "/experiences/puskesmas-pangkalbalam",
-  "/experiences/dibimbing",
-];
-
 describe("Experience pages", () => {
-  it("links every homepage experience to a detail page", () => {
+  it("links every homepage experience with a detail page, and each link resolves", () => {
     cy.visit("/");
 
     cy.get('[data-cy="experience"] [data-cy="experience-link"]')
-      .should("have.length", 4)
+      .should("have.length.greaterThan", 0)
       .each(($link) => {
-        expect($link.attr("href")).to.match(/^\/experiences\/[a-z0-9-]+$/);
+        const href = $link.attr("href") ?? "";
+        expect(href).to.match(/^\/experiences\/[a-z0-9-]+\/$/);
+        cy.request(href).its("status").should("eq", 200);
       });
   });
 
@@ -23,18 +18,22 @@ describe("Experience pages", () => {
     cy.get('[data-cy="experience"] li').should("not.exist");
   });
 
-  it("serves every migrated experience route", () => {
-    for (const path of experiencePaths) {
-      cy.request(path).its("status").should("eq", 200);
-    }
+  it("does not build pages for experiences without detail", () => {
+    cy.request({ url: "/experiences/undisclosed-1/", failOnStatusCode: false })
+      .its("status")
+      .should("eq", 404);
   });
 
   it("renders an experience article with its role and highlights", () => {
     cy.visit("/experiences/linkupcareer");
 
-    cy.title().should("eq", "Linkupcareer.id — Haikel Ilham Hakim");
+    cy.title().should("eq", "Linkupcareer.id — Haikel (海克尔)");
     cy.get("h1").should("contain.text", "Linkupcareer.id");
-    cy.get('[data-cy="experience-position"]').should("contain.text", "IT Staff");
+    cy.get('[data-cy="description"]').should("not.be.empty");
+    cy.get('[data-cy="article-meta"] [data-cy="experience-position"]').should(
+      "contain.text",
+      "IT Staff",
+    );
     cy.get('[data-cy="experience-highlights"] li').should("have.length", 2);
     cy.get('button[aria-label="back to experiences"]').should("be.visible");
   });

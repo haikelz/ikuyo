@@ -11,7 +11,9 @@ const square = $derived(layout === "square");
 let loaded = $state<Record<number, boolean>>({});
 let selected = $state<number | null>(null);
 let tiles = $state<HTMLButtonElement[]>([]);
-const slides = $derived(images.map((src: string, i: number) => ({ src, alt: `Photo ${i + 1} of ${images.length}` })));
+const slides = $derived(
+  images.map((src: string, i: number) => ({ src, alt: `Photo ${i + 1} of ${images.length}` })),
+);
 </script>
 
 {#if layout === "masonry"}

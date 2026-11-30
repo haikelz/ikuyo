@@ -1,3 +1,4 @@
 {
-  "extends": ["@ikuyo/biome/astro"]
+  "root": false,
+  "extends": "//"
 }

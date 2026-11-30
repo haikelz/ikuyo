@@ -21,7 +21,7 @@ describe("Collection panels", () => {
 });
 
 describe("Project classification", () => {
-  it("lists every company project and previews three personal projects on the homepage", () => {
+  it("lists every company project and previews four personal projects on the homepage", () => {
     cy.visit("/works");
     cy.document().then((document) => {
       const previews = [
@@ -37,7 +37,7 @@ describe("Project classification", () => {
           featured: "featured-personal-works",
           title: "Personal Projects",
           excluded: "AhsanXpress",
-          limit: 3,
+          limit: 4,
         },
       ].map((category) => ({
         ...category,

@@ -5,5 +5,3 @@ declare module "vite" {
     tsconfigPaths?: boolean;
   }
 }
-
-export {};
