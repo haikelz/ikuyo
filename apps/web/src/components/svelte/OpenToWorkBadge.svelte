@@ -13,6 +13,7 @@ const jobPreferences = [
   "Fullstack Developer",
   "Backend Developer",
   "Frontend Developer",
+  "Forward Deployed Engineer",
   "Devops Engineer",
   "Software Engineer",
   "AI Engineer",
