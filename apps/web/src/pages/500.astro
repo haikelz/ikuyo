@@ -2,23 +2,24 @@
 import Layout from "@/layouts/Layout.astro";
 import PageHeader from "@/components/PageHeader.astro";
 
-const title = "500 Internal Server Error!";
-const description = "There are some error in the server side!";
+const title = "Something went wrong";
+const description =
+  "An unexpected error stopped this page from loading. You can head back home or visit the guestbook instead.";
 ---
 
 <Layout title={title} description={description} ogImage="500.png" noindex>
   <div class="w-full mx-auto">
-    <PageHeader title={title} eyebrow="Error 500">
+    <PageHeader title={title} eyebrow="Server error · 500">
       {description}
     </PageHeader>
     <nav class="mt-10 grid border-y border-border sm:grid-cols-2" aria-label="Recovery links">
       <a class="group border-b border-border px-0 py-6 sm:border-e sm:border-b-0 sm:px-6" href="/">
-        <span class="text-sm font-medium text-muted-foreground">Return</span>
-        <span class="mt-2 block font-medium text-foreground transition-colors group-hover:text-primary">Homepage →</span>
+        <span class="text-sm font-medium text-muted-foreground">Start over</span>
+        <span class="mt-2 block font-medium text-foreground transition-colors group-hover:text-primary">Go to the homepage →</span>
       </a>
       <a class="group px-0 py-6 sm:px-6" href="/guestbook/">
-        <span class="text-sm font-medium text-muted-foreground">Try later</span>
-        <span class="mt-2 block font-medium text-foreground transition-colors group-hover:text-primary">Open guestbook →</span>
+        <span class="text-sm font-medium text-muted-foreground">Visit another page</span>
+        <span class="mt-2 block font-medium text-foreground transition-colors group-hover:text-primary">Open the guestbook →</span>
       </a>
     </nav>
   </div>

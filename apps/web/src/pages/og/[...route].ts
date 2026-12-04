@@ -19,6 +19,7 @@ const staticPages: Record<string, { title: string }> = {
   tags: { title: "Tags" },
   ihsg: { title: "Stock Market Index" },
   tools: { title: "Tools" },
+  resign: { title: "Saya Pamit/I'm Resigning" },
   "design-system": { title: "Design System" },
 };
 

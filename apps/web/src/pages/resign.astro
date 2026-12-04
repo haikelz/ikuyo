@@ -1,0 +1,34 @@
+---
+import PageHeader from "@/components/PageHeader.astro";
+import Layout from "@/layouts/Layout.astro";
+
+const description =
+  "A personal note from Haikel Ilham Hakim for colleagues and friends as he moves on from his current role.";
+---
+
+<Layout
+  title="A note as I move on"
+  description={description}
+  url="https://ekel.dev/resign"
+  seoType="profile"
+>
+  <article class="w-full">
+    <PageHeader title="A note as I move on" eyebrow="A personal note">
+      To my colleagues and friends,
+    </PageHeader>
+
+    <div class="flex flex-col gap-4 text-base leading-reading text-justify hyphens-auto text-muted-foreground">
+      <p class="m-0">
+        I want to share that I’ve decided to resign from my current role and move
+        on to a new chapter. This wasn’t an easy decision, and I’m grateful for
+        the time we’ve spent working together.
+      </p>
+      <p class="m-0">
+        Thank you for your support, the things you’ve taught me, and all the
+        moments we’ve shared along the way. I’ll carry those experiences with me
+        and wish you and the team all the best for what comes next.
+      </p>
+      <p class="m-0">With gratitude,<br />Haikel</p>
+    </div>
+  </article>
+</Layout>
