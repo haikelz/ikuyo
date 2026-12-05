@@ -11,7 +11,7 @@ const currentRoles = (await getCollection("experiences"))
 
 <Layout
   title="About"
-  description="About Haikel Ilham Hakim, a product engineer in Indonesia who builds business software and delivery infrastructure with Go and TypeScript, and the current role."
+  description="About Haikel Ilham Hakim, a product engineer in Indonesia who builds business software and delivery infrastructure with Go and TypeScript, his current work, and what he is exploring now."
   url="https://ekel.dev/about"
   ogImage="about.png"
   seoType="profile"
@@ -48,33 +48,14 @@ const currentRoles = (await getCollection("experiences"))
       </div>
     </section>
 
-    {
-      currentRoles.length > 0 ? (
-        <Panel title="Currently working at" testId="current-work" class="mt-10 sm:mt-14">
-          {currentRoles.map((role) => (
-            <article class="flex flex-col border-t border-border py-4 first:border-t-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
-              <div>
-                <h3 class="m-0 text-base font-medium text-foreground">
-                  {role.data.hasDetail === false ? (
-                    role.data.company
-                  ) : (
-                    <a
-                      href={`/experiences/${role.id}/`}
-                      class="text-foreground no-underline transition-colors hover:text-primary"
-                    >
-                      {role.data.company}
-                    </a>
-                  )}
-                </h3>
-                <p class="m-0 text-sm text-muted-foreground">{role.data.position}</p>
-              </div>
-              <span class="shrink-0 text-sm tabular-nums text-muted-foreground">
-                Since {role.data.startDate}
-              </span>
-            </article>
-          ))}
-        </Panel>
-      ) : null
-    }
+    <Panel title="Now" testId="now" class="mt-10 sm:mt-14">
+      <ul class="m-0 list-disc py-4 pl-5 text-base leading-reading text-muted-foreground">
+        {currentRoles.map((role) => (
+          <li>Currently working at {role.data.company}.</li>
+        ))}
+        <li>Deep dive into Go, DevOps, finance, and Fiqh Muamalah principles.</li>
+        <li>Rediscovering Islam as a Muslim.</li>
+      </ul>
+    </Panel>
   </div>
 </Layout>
