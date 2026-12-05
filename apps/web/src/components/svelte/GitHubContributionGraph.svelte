@@ -1,7 +1,6 @@
 <script lang="ts">
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@ikuyo/ui/select";
 import { onMount } from "svelte";
-import OpenToWorkBadge from "./OpenToWorkBadge.svelte";
 
 type ContributionDay = {
   date: string;
@@ -221,36 +220,37 @@ onMount(() => {
 </script>
 
 <div data-cy="github-contributions" class="w-full">
-  <div class="mb-4 flex min-h-10 items-center justify-between gap-4">
-    <OpenToWorkBadge />
-    {#if isLoading}
-      <span
-        class="h-9 w-24 rounded-md border border-border bg-muted motion-safe:animate-pulse"
-        aria-hidden="true"
-      ></span>
-    {:else if data}
-      <Select type="single" bind:value={selectedYear}>
-        <SelectTrigger
-          data-cy="activity-year-select"
-          class="h-9 w-24 rounded-md border-border bg-card tabular-nums text-xs text-foreground"
-          aria-label="Select activity year"
-        >
-          {selectedYear}
-        </SelectTrigger>
-        <SelectContent>
-          {#each availableYears as year}
-            <SelectItem
-              value={year}
-              label={year}
-              class="tabular-nums focus:bg-muted/50 data-[highlighted]:bg-muted/50"
-            >
-              {year}
-            </SelectItem>
-          {/each}
-        </SelectContent>
-      </Select>
-    {/if}
-  </div>
+  {#if isLoading || data}
+    <div class="mb-4 flex min-h-10 items-center justify-end gap-4">
+      {#if isLoading}
+        <span
+          class="h-9 w-24 rounded-md border border-border bg-muted motion-safe:animate-pulse"
+          aria-hidden="true"
+        ></span>
+      {:else if data}
+        <Select type="single" bind:value={selectedYear}>
+          <SelectTrigger
+            data-cy="activity-year-select"
+            class="h-9 w-24 rounded-md border-border bg-card tabular-nums text-xs text-foreground"
+            aria-label="Select activity year"
+          >
+            {selectedYear}
+          </SelectTrigger>
+          <SelectContent>
+            {#each availableYears as year}
+              <SelectItem
+                value={year}
+                label={year}
+                class="tabular-nums focus:bg-muted/50 data-[highlighted]:bg-muted/50"
+              >
+                {year}
+              </SelectItem>
+            {/each}
+          </SelectContent>
+        </Select>
+      {/if}
+    </div>
+  {/if}
 
   <div class="border-y border-border py-6 sm:py-7">
   {#if isLoading}

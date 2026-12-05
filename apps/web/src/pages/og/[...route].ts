@@ -14,7 +14,7 @@ const staticPages: Record<string, { title: string }> = {
   works: { title: "Works" },
   photos: { title: "Photos" },
   experiences: { title: "Experiences" },
-  wakatime: { title: "Wakatime" },
+  stats: { title: "Stats" },
   guestbook: { title: "Guestbook" },
   tags: { title: "Tags" },
   ihsg: { title: "Stock Market Index" },

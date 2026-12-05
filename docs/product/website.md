@@ -71,8 +71,19 @@
 ## Footer
 
 - The footer credits Astro and Svelte and links to Uptime, Guestbook, and
-  Wakatime on the page canvas, above the bottom edge fade. Below 640px they
+  Stats on the page canvas, above the bottom edge fade. Below 640px they
   stack and center; from 640px they split left and right.
+
+## Stats page
+
+- `/stats/` combines the public GitHub contribution calendar with WakaTime
+  coding-time summaries and language usage. The contribution graph does not
+  show the open-to-work badge on this page.
+- GitHub contributions load in a client island from the accepted public
+  third-party provider; WakaTime summaries are fetched during static build.
+- Each provider has an independent unavailable state; failure of one does not
+  hide the other provider's data.
+- `/wakatime/` redirects to `/stats/`.
 
 ## Photos page
 
@@ -124,8 +135,9 @@
 - Temporary: the calendar is off the homepage. The `#opentowork` badge sits at
   the top of the intro, and `/images/banner.png`, cropped to the characters,
   sits right-aligned on the card's bottom edge at up to 320px wide from 768px
-  and is hidden below that. To restore, render `GitHubContributionGraph`
-  (which includes the badge) in place of `OpenToWorkBadge` and drop the banner.
+  and is hidden below that. To restore the calendar, render
+  `GitHubContributionGraph` in place of `OpenToWorkBadge`; the graph has its own
+  year selector, while the open-to-work badge remains separate.
 
 ## Works contract
 

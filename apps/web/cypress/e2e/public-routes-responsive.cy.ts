@@ -6,6 +6,7 @@ const defaultRoutes = [
   "/photos",
   "/tags",
   "/tags/linux",
+  "/stats",
   "/wakatime",
   "/ihsg",
   "/eid-al-fitr",

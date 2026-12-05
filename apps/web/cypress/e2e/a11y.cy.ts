@@ -39,7 +39,7 @@ const routeTemplates = [
   "/guestbook",
   "/about",
   "/tools",
-  "/wakatime",
+  "/stats",
   "/ihsg",
   "/eid-al-fitr",
   "/404",

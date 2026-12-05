@@ -1,4 +1,5 @@
 ---
+import GitHubContributionGraph from "@/components/svelte/GitHubContributionGraph.svelte";
 import WakatimeStats from "@/components/svelte/WakatimeStats.svelte";
 import PageHeader from "@/components/PageHeader.astro";
 import { api } from "@/configs/ky";
@@ -17,7 +18,7 @@ async function fetchStats(range?: string): Promise<WakatimeStatsProps> {
   return response.data;
 }
 
-// A backend outage must not fail the whole static build; the page says so instead.
+// A backend outage must not fail the whole static build; the page shows an unavailable state.
 const stats = await Promise.all([fetchStats(), fetchStats("last_7_days")]).catch((error) => {
   console.warn(`[wakatime] stats unavailable at build: ${error}`);
   return null;
@@ -25,16 +26,34 @@ const stats = await Promise.all([fetchStats(), fetchStats("last_7_days")]).catch
 ---
 
 <Layout
-  title="Wakatime"
-  description="Haikel Ilham Hakim's coding activity from WakaTime: all-time and last 7 days totals, daily average, and top languages, refreshed on every site build."
-  url="https://ekel.dev/wakatime"
-  ogImage="wakatime.png"
+  title="Stats"
+  description="Haikel Ilham Hakim's coding activity from WakaTime and public contribution activity from GitHub."
+  url="https://ekel.dev/stats"
+  ogImage="stats.png"
 >
-  <div class="flex w-full flex-col items-start justify-start mx-auto md:text-start">
-    <PageHeader title="Wakatime" eyebrow="Coding activity">
-      Coding activity and statistics.
+  <div class="mx-auto flex w-full flex-col items-start justify-start">
+    <PageHeader title="Stats" eyebrow="Activity">
+      Coding activity and public contributions.
     </PageHeader>
-    <section class="w-full">
+
+    <section class="w-full" aria-labelledby="github-stats-heading" data-cy="github-stats">
+      <h2 id="github-stats-heading" class="mb-3 mt-0 text-lg leading-snug text-foreground">
+        GitHub contributions
+      </h2>
+      <GitHubContributionGraph client:only="svelte" username="haikelz" />
+    </section>
+
+    <section
+      class="mt-10 w-full sm:mt-14"
+      aria-labelledby="wakatime-stats-heading"
+      data-cy="wakatime-stats"
+    >
+      <header class="mb-4 border-b border-border pb-3">
+        <h2 id="wakatime-stats-heading" class="m-0 text-lg leading-snug text-foreground">
+          WakaTime
+        </h2>
+        <p class="mb-0 mt-1 text-sm text-muted-foreground">Coding time and language usage</p>
+      </header>
       {
         stats ? (
           <WakatimeStats client:only="svelte" allTime={stats[0]} weekly={stats[1]} />
