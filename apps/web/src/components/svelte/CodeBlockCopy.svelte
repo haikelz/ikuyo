@@ -37,14 +37,17 @@ onMount(() => {
       await navigator.clipboard.writeText(codeEl.textContent ?? "");
       button.textContent = "Copied!";
       button.setAttribute("aria-label", "Copied!");
+      button.setAttribute("data-copied", "true");
     } catch {
       button.textContent = "Try again";
       button.setAttribute("aria-label", "Copy failed. Try again");
+      button.setAttribute("data-copied", "false");
     }
     button.disabled = false;
     const timer = setTimeout(() => {
       button.textContent = "Copy";
       button.setAttribute("aria-label", "Copy code");
+      button.removeAttribute("data-copied");
       timers.delete(timer);
     }, 2000);
     timers.add(timer);

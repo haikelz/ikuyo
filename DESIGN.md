@@ -123,7 +123,9 @@ Use semantic tokens for every interface color. The guestbook's own palette
   themselves with a top border that the first row drops.
 - **Rows:** `WorkRow`, `NoteRow`, and experience and role rows. A topline puts
   the title at the left and the date at the right; it stacks on phones. Titles
-  are 16px medium title links that turn accent on hover.
+  are 16px medium title links that turn accent on hover and draw a 1px
+  underline in from the left. The row itself has no hover state: its divider
+  and position stay fixed, so scanning a list never shifts it.
 - **Guestbook:** `GuestbookEntries` uses the same flat list: a "Messages"
   heading row with a count pill, then rows divided by hairlines, with no card.
 - **Use for:** every list of records. Free text and prose stay outside panels.

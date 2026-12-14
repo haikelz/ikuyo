@@ -121,6 +121,37 @@ html[data-code-toolbar-ready] .prose .code-block-content[data-collapsed="true"] 
 
 .prose .code-block-wrapper .code-block-copy {
   @apply rounded-md!;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Pressing a toolbar button dips it a pixel; a confirmed copy turns it the accent
+   color for the two seconds the label reads "Copied!". */
+.prose .code-block-wrapper .code-block-copy:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.prose .code-block-wrapper .code-block-copy[data-copied="true"] {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.prose .code-block-wrapper .code-block-copy[data-copied="false"] {
+  color: var(--destructive);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prose .code-block-wrapper .code-block-copy {
+    transition:
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .prose .code-block-wrapper .code-block-copy:active:not(:disabled) {
+    transform: none;
+  }
 }
 
 .prose hr {

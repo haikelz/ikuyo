@@ -28,9 +28,9 @@ const { title, count, href, testId, class: className } = Astro.props;
         href ? (
           <a
             href={href}
-            class="text-sm font-medium text-muted-foreground no-underline transition-colors hover:text-foreground"
+            class="arrow-link text-sm font-medium text-muted-foreground no-underline transition-colors hover:text-foreground"
           >
-            View all <span aria-hidden="true">→</span>
+            View all <span aria-hidden="true" class="arrow-nudge">→</span>
           </a>
         ) : null
       }

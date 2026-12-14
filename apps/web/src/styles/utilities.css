@@ -20,3 +20,61 @@
   list-style-position: outside;
   padding-left: 1rem;
 }
+
+/* Micro-interactions. Two durations keep the site's motion vocabulary small: 150ms for
+   color, 300ms for anything that moves or resizes. Every rule names its properties
+   rather than using transition-all, and honours prefers-reduced-motion. */
+
+/* The arrow in "View all →" and "Read case study →" nudges forward when its own
+   link is hovered or focused. Tailwind v4's translate utilities write the
+   `translate` property, so that is what has to be transitioned — `transform`
+   would snap instead of ease. Kept in CSS rather than a `group-hover:` utility
+   because Tailwind gates those behind `@media (hover: hover)`, and the nudge
+   should also follow keyboard focus. */
+.arrow-link {
+  display: inline-flex;
+  align-items: center;
+}
+
+.arrow-nudge {
+  display: inline-block;
+  transition: translate 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.arrow-link:hover .arrow-nudge,
+.arrow-link:focus-visible .arrow-nudge {
+  translate: 3px 0;
+}
+
+/* Underline that draws in from the left on hover and keyboard focus. The 1px
+   line sits just under the text; it never changes the text's layout because it
+   paints as a background, not an underline decoration. */
+.link-underline {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 calc(100% - 1px);
+  background-repeat: no-repeat;
+  background-size: 0 1px;
+  transition: background-size 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.link-underline:hover,
+.link-underline:focus-visible {
+  background-size: 100% 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow-nudge,
+  .link-underline {
+    transition: none;
+  }
+
+  .arrow-link:hover .arrow-nudge,
+  .arrow-link:focus-visible .arrow-nudge {
+    translate: none;
+  }
+
+  .link-underline:hover,
+  .link-underline:focus-visible {
+    background-size: 100% 1px;
+  }
+}
