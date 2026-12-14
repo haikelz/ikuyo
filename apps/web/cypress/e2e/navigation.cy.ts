@@ -45,11 +45,11 @@ describe("Navigation surface", () => {
       cy.get(hydrated).should("not.have.attr", "ssr");
       const nav = () => cy.get('nav[aria-label="Primary"]');
 
-      nav().should("have.class", "border-transparent").and("not.have.class", "shadow-panel");
+      nav().should("not.have.class", "shadow-panel").and("not.have.class", "border");
       nav().then(($nav) => {
         const topWidth = $nav[0].getBoundingClientRect().width;
         cy.scrollTo(0, 300);
-        nav().should("have.class", "shadow-panel").and("have.class", "border-border");
+        nav().should("have.class", "shadow-panel").and("not.have.class", "border");
         nav().should(($pill) => {
           const rect = $pill[0].getBoundingClientRect();
           // 0.7 leaves room for the ~23rem five-link row against the 39rem top bar.
@@ -61,7 +61,7 @@ describe("Navigation surface", () => {
         });
       });
       cy.scrollTo(0, 0);
-      nav().should("have.class", "border-transparent").and("not.have.class", "shadow-panel");
+      nav().should("not.have.class", "shadow-panel").and("not.have.class", "border");
     });
   }
 });

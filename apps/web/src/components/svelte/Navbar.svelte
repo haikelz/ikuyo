@@ -130,10 +130,10 @@ onMount(() => {
   aria-label="Primary"
   style="view-transition-name: site-nav"
   class={cn(
-    "fixed inset-x-0 top-[max(1rem,env(safe-area-inset-top))] z-50 mr-4 ml-auto flex w-fit items-center justify-between gap-1 rounded-lg border bg-background/85 py-1 pr-1 pl-1.5 backdrop-blur-[12px] [-webkit-backdrop-filter:blur(12px)] transition-[translate,min-width,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:mx-auto sm:py-0 sm:pl-0",
+    "fixed inset-x-0 top-[max(1rem,env(safe-area-inset-top))] z-50 mr-4 ml-auto flex w-fit items-center justify-between gap-1 rounded-lg bg-background/85 py-1 pr-1 pl-1.5 backdrop-blur-[12px] [-webkit-backdrop-filter:blur(12px)] transition-[translate,min-width,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none sm:mx-auto sm:py-0 sm:pl-0",
     atTop
-      ? "min-w-[calc(100%-2rem)] border-transparent shadow-none sm:min-w-[min(39rem,calc(100%-3rem))]"
-      : "min-w-24 border-border shadow-panel sm:min-w-76",
+      ? "min-w-[calc(100%-2rem)] shadow-none sm:min-w-[min(39rem,calc(100%-3rem))]"
+      : "min-w-24 shadow-panel sm:min-w-76",
     isVisible ? "translate-y-0" : "-translate-y-[calc(100%+2rem)]",
   )}
 >
@@ -143,7 +143,7 @@ onMount(() => {
       alt=""
       width="28"
       height="28"
-      class="size-7 rounded-full border border-border object-cover"
+      class="size-7 rounded-full object-cover"
     />
   </a>
   <ul class="m-0 hidden list-none items-center gap-0.5 p-1 sm:flex">
@@ -213,7 +213,7 @@ onMount(() => {
           event.currentTarget.close();
         }}
         onclick={(event) => event.target === event.currentTarget && event.currentTarget.close()}
-        class="site-menu m-0 mb-auto max-h-dvh w-full max-w-none rounded-b-lg border-b border-border bg-popover p-0 pt-[env(safe-area-inset-top)] text-sm text-popover-foreground shadow-panel"
+        class="site-menu m-0 mb-auto max-h-dvh w-full max-w-none rounded-b-lg bg-popover p-0 pt-[env(safe-area-inset-top)] text-sm text-popover-foreground shadow-panel"
       >
         <div class="relative">
           <div class="px-5 pt-5 pb-2">
@@ -223,7 +223,7 @@ onMount(() => {
             type="button"
             aria-label="Close"
             onclick={(event) => event.currentTarget.closest("dialog")?.close()}
-            class="absolute top-4 right-4 inline-flex size-8 items-center justify-center rounded-md border border-border bg-card shadow-xs transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            class="absolute top-4 right-4 inline-flex size-8 items-center justify-center rounded-md bg-card shadow-xs transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <X class="size-4" aria-hidden="true" />
           </button>

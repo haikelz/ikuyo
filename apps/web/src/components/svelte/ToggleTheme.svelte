@@ -126,7 +126,7 @@ onMount(() => {
       aria-label="Theme"
       tabindex="-1"
       onkeydown={onMenuKeydown}
-      class="theme-menu absolute top-full right-0 z-50 mt-2 min-w-40 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-panel"
+      class="theme-menu absolute top-full right-0 z-50 mt-2 min-w-40 rounded-md bg-popover p-1 text-popover-foreground shadow-panel"
     >
       {#each options as option}
         {@const Icon = option.icon}

@@ -28,6 +28,22 @@
   * {
     @apply border-border;
   }
+  /* Every border in the site is dashed. Tailwind v4 funnels its width utilities
+     through `--tw-border-style` (initial value `solid`), so setting the variable
+     here redraws `border`, `border-t`, `border-s`, and friends without touching
+     a single call site. The `border-style` declaration covers borders written
+     in raw CSS — `hr`, blockquote rules, and typography table cells — which
+     inherit `solid` from preflight instead of reading the variable. Width-0
+     utilities (`border-none`, `border-0`) and transparent borders are
+     unaffected: they set their own style or paint nothing. */
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    --tw-border-style: dashed;
+    border-style: dashed;
+  }
   html {
     @apply font-sans;
     scrollbar-width: thin;

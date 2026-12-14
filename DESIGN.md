@@ -42,6 +42,17 @@ Use semantic tokens for every interface color. The guestbook's own palette
   the same hue family; status never relies on color alone.
 - Selection uses the accent at 22%; the caret uses the accent.
 - Charts use `--chart-1` through `--chart-10`.
+- **Every border is dashed.** `base.css` sets `--tw-border-style: dashed` and
+  `border-style: dashed` on `*`, `::before`, and `::after`, which covers both
+  Tailwind width utilities (`border`, `border-t`, `border-s`, `border-y`) and
+  borders written in raw CSS (`hr`, blockquote rules, prose table cells). No
+  call site sets a border style, so `border-solid` must not appear in the
+  source. Width-0 utilities (`border-none`, `border-0`) and transparent
+  borders keep their own meaning; they paint nothing either way.
+- **Two surfaces draw no border at all:** the navigation bar (in both its
+  blended and scrolled states, including its avatar, sheet, and theme menu)
+  and the works-row thumbnails. Both rely on their fill, blur, and shadow to
+  read as surfaces.
 
 ## 3. Typography
 
@@ -168,13 +179,13 @@ Use semantic tokens for every interface color. The guestbook's own palette
 - **At the top of a page** (scroll under 10px): from `sm` the bar spans the
   content column (`min-width: min(39rem, 100% - 3rem)` on a fit-content bar)
   with links at the left and the toggle at the right, and on phones it spans
-  the viewport less 2rem (`min-width: calc(100% - 2rem)`). Its border is
-  transparent and it has no shadow, so it blends into the canvas.
+  the viewport less 2rem (`min-width: calc(100% - 2rem)`). It has no border
+  and no shadow, so it blends into the canvas.
 - **Scrolled:** it returns to the pill, as wide as its content: from `sm` the
   min-width drops to 19rem, just under the ~23rem link row, and a hairline
   divider fades in before the toggle; on phones it drops to 6rem, just under
-  the ~7rem avatar and controls. Both gain the divider border and
-  `shadow-panel`.
+  the ~7rem avatar and controls. Both gain `shadow-panel`; neither draws a
+  border in any state.
 - **Phones (below `sm`):** the bar holds the owner's 28px round GitHub avatar
   linking home at the left, and the theme toggle and a 32px "Open menu" ghost
   button at the right. It is anchored to the right gutter (`margin-right: 1rem`),
@@ -188,8 +199,9 @@ Use semantic tokens for every interface color. The guestbook's own palette
   other islands ship about 72 KB of gzipped JavaScript.
 - **Surface:** the guestbook topbar recipe: page color at 85%, a 12px backdrop
   blur (with the `-webkit-` prefix Safari before 18 needs, which Tailwind
-  does not emit), and a 10px radius in both states. Apart from the edge fades, this is
-  the only blurred surface.
+  does not emit), and a 10px radius in both states. It carries no border: the
+  scrolled state is marked by `shadow-panel` alone. Apart from the edge fades,
+  this is the only blurred surface.
 - **Edge fades:** `EdgeFade.astro` draws a fixed, non-interactive strip
   (`z-40`), 4rem plus the safe area, at the top and bottom of the viewport.
   - A progressive blur: five backdrop-blur layers (1, 2, 4, 8, 16px), each
@@ -211,7 +223,7 @@ Use semantic tokens for every interface color. The guestbook's own palette
   fill, and a raised fill plus full-strength text and `aria-current="page"`
   for the current page.
 - **Motion:** the bar hides on scroll down and returns on scroll up. Its
-  position, min-width, border color, and shadow share one 300ms transition.
+  position, min-width, and shadow share one 300ms transition.
   Animating min-width, a plain length, keeps the shrink smooth in every
   browser. Reduced motion removes the transition.
 
