@@ -1,0 +1,226 @@
+---
+author: Haikel
+title: I Built a Claude Usage Plugin for the Noctalia Bar
+tags:
+  - noctalia
+  - claude
+  - luau
+  - wayland
+  - plugin
+created_at: 2026-12-14
+description: "Building a Noctalia plugin that shows Claude plan usage in the bar."
+---
+
+import Photo from "@/components/svelte/Photo.svelte";
+
+I pay for a Claude subscription, and I hit the weekly limit more often than I expect. The problem is that the only place those numbers exist is Claude Code's `/usage` command, which means opening a terminal, waiting for the CLI to start, and reading a progress bar. The information is one keystroke away and I still never check it, which is exactly the kind of thing a desktop bar is for.
+
+So I wrote [claude-usage](https://github.com/haikelz/claude-usage), a Noctalia plugin that prints the 5-hour session and weekly percentages in the bar. This note is about how it is built, not about the result: the parts that were harder than expected, and the decisions that turned out to matter.
+
+<Photo client:only="svelte" src="https://ik.imagekit.io/haikelz/works/claude-usage/bar.webp" alt="Claude usage widget in the Noctalia bar, with its tooltip open" />
+
+## What a Noctalia plugin actually is
+
+A plugin is a directory with a static `plugin.toml` manifest and one or more [Luau](https://luau.org) entry scripts. That is the whole runtime contract. There is no bundler, no `package.json`, no build step, and nothing to compile.
+
+```toml title="plugin.toml"
+id = "haikelz/claude-usage"
+name = "Claude Usage"
+version = "1.0.0"
+plugin_api = 56
+dependencies = ["claude"]
+
+[[setting]]
+key = "refresh_minutes"
+type = "int"
+default = 5
+min = 1
+max = 60
+
+[[widget]]
+id = "usage"
+entry = "widget.luau"
+
+[[service]]
+id = "service"
+entry = "service.luau"
+```
+
+Each entry runs in its own isolated Luau VM, off the UI thread, with a per-call time budget. That detail shaped most of the design: a slow or crashing script cannot stall the shell, which is reassuring, but it also means the script is the thing that gets blamed when it is slow. Anything expensive inside a callback is my problem, not the host's.
+
+`plugin_api = 56` is the compatibility declaration. I set it to the level that first shipped notification action buttons, because the widget offers a **Log in** button on its notification instead of silently doing nothing. Declaring a higher level than I need would drop the plugin for users on older Noctalia releases for no benefit.
+
+Settings are declared in the manifest and read with `noctalia.getConfig`. The host does not have to trust that the two agree, which is what one of the validation commands later checks.
+
+## One service, thin widgets
+
+The obvious design is a widget script that fetches usage on its `update()` tick. That breaks the moment you have two monitors, and it breaks badly: two network requests per interval, two logins started, two token refreshes racing each other over the same credentials file.
+
+So all side effects live in a single `[[service]]` entry. The service owns the network calls, the file reads and writes, the token refresh, and the login terminal. Widgets only render a snapshot. Entries in one plugin share an in-memory state channel:
+
+```luau
+-- service: publish after every change
+noctalia.state.set("snapshot", snapshot)
+
+-- widget: render whatever the service last produced
+noctalia.state.watch("snapshot", function(value)
+  if type(value) == "table" then
+    snapshot = value
+    render()
+  end
+end)
+```
+
+Commands travel the same channel in the opposite direction. A click writes `{ action = "refresh", at = noctalia.nowMs() }` into state, and the service watches it. The timestamp matters more than it looks: the channel survives a service reload, so a stale command would replay and reopen a login terminal every time the script reloaded. The service records when its own runtime started and drops any command older than that.
+
+The widget also runs its own 30-second tick, separate from the service's multi-minute fetch interval, because the tooltip shows a countdown until the window resets. Countdowns need to be current; usage numbers do not.
+
+## Where the numbers come from
+
+There is no public plan-usage API. What exists is the endpoint Claude Code's own `/usage` command calls, authenticated with the OAuth token that Claude Code stores after you log in:
+
+```http
+GET https://api.anthropic.com/api/oauth/usage
+Authorization: Bearer <access token>
+anthropic-beta: oauth-2025-04-20
+```
+
+The token lives in `~/.claude/.credentials.json` under `claudeAiOauth.accessToken`, or in `$CLAUDE_CONFIG_DIR/.credentials.json` when that variable is set. An API-key, Bedrock, or Vertex login has no OAuth token at all, so there are no plan windows to report. The service detects that case and says so instead of showing a zero.
+
+Two reply shapes need handling. Current replies carry a `limits` array where every window has a `kind`, `percent`, and `resets_at`; older replies only have `five_hour` and `seven_day` objects with a `utilization` field. Normalizing both into one list of rows means the widget renders exactly one shape:
+
+```luau
+local function windowsFrom(usage)
+  local windows = {}
+  if type(usage.limits) == "table" and #usage.limits > 0 then
+    for _, limit in ipairs(usage.limits) do
+      table.insert(windows, {
+        kind = limit.kind,
+        label = windowLabel(limit.kind, limit.scope),
+        percent = tonumber(limit.percent) or 0,
+        resetsAt = parseIsoUtc(limit.resets_at) or 0,
+      })
+    end
+    return windows
+  end
+  -- fall back to five_hour and seven_day
+end
+```
+
+The plan name is reconstructed from `subscriptionType` plus the multiplier in `rateLimitTier`, which is how the tooltip can say `Pro` or `Max 5x` without asking the user.
+
+## The login is the hard part
+
+Reading a token is easy. Keeping it valid is the part that decides whether the widget works next week.
+
+Access tokens are short-lived. When one is within 60 seconds of expiry, or a usage request comes back 401, the service refreshes it against `platform.claude.com/v1/oauth/token` using Claude Code's public client id. That refresh is where the real constraint appears: **Claude Code's refresh tokens rotate.** The response contains a new refresh token, and the old one is spent. If I update the access token in memory and never write the new refresh token back, the next thing to break is Claude Code itself, which will be logged out and forced to `claude auth login` — because of my read-only-looking widget.
+
+Writing the file back is therefore not optional, and it has to be careful, because that file is not mine:
+
+- Only the three token fields inside the `claudeAiOauth` object are replaced, by matching each key with an anchored pattern. MCP tokens, key order, and every other byte of the file stay untouched.
+- The write goes to a temp file and is renamed over the original, so a crash mid-write cannot leave a truncated credentials file.
+- If the file is not shaped as expected, the service refuses to guess and notifies the user instead.
+
+There is also a lock file, `~/.claude/.oauth_refresh.lock`, that Claude Code holds while it refreshes its own token. The service checks it before refreshing and backs off rather than racing a process that has the same job. And when a refresh is rejected with 400 or 401, the service re-reads the file first: Claude Code may have rotated the token a moment earlier, in which case the correct response is to use the new token, not to declare the user logged out.
+
+None of this came from documentation. It came from watching what Claude Code does to that file.
+
+## Rate limits are shared, and invisible
+
+The usage endpoint allows a short burst per access token — somewhere around five requests — and Claude Code's own `/usage` draws from the same budget. Spend it from the bar and the terminal command starts failing.
+
+The 429 response carries a `Retry-After` header. `noctalia.http` does not expose response headers, so the service cannot read it. The workaround is to own the backoff: 5 minutes, then 10, then 20, capped at 30, backing off on each consecutive 429 and keeping the last known numbers on screen while waiting.
+
+```luau
+snapshot.rateLimitCount = (tonumber(snapshot.rateLimitCount) or 0) + 1
+local wait = math.min(1800, 300 * 2 ^ (snapshot.rateLimitCount - 1))
+snapshot.nextFetchAt = os.time() + wait
+```
+
+The backoff state is persisted with the snapshot, so a shell restart does not immediately spend a request that would be rejected. Manual refreshes get their own one-minute floor, because a few impatient clicks should not be able to burn the budget either.
+
+## Free data from Claude Code's own cache
+
+Claude Code writes the result of its own usage checks into `~/.claude.json`, under `cachedUsageUtilization`. When that object is newer than what I have, the service adopts its `limits` array and updates the widget without making any request at all. It costs nothing, and it makes the two tools agree by construction.
+
+Reading it is where the time budget bites. `~/.claude.json` is hundreds of kilobytes. Decoding the whole file, or pattern-searching all of it, overruns the callback's CPU budget and gets the script blamed for stalling. So the service does three cheap things instead of one expensive thing:
+
+```luau
+local keyAt = raw:find('"cachedUsageUtilization"', 1, true)
+local braceAt = keyAt and raw:find("{", keyAt, true)
+local object = braceAt and raw:match("^%b{}", braceAt) or nil
+```
+
+Locate the key with a plain search, cut the object out with one anchored `%b{}` match, then decode only the small `limits` array found inside it. An `accountUuid` check keeps a cached reply from a different account from being adopted.
+
+## Making the widget explain itself
+
+A bar widget that shows a stale or blank percentage is worse than no widget, because it looks like information. Every failure mode gets its own visible state rather than an empty slot:
+
+| State          | Bar shows    | Meaning                                                       |
+| -------------- | ------------ | ------------------------------------------------------------- |
+| `ok`           | `56% · 58%`  | Live usage.                                                   |
+| `loading`      | `…`          | First fetch has not finished yet.                             |
+| `logged_out`   | `Log in`     | Claude Code is not logged in. Click opens a login terminal.   |
+| `rate_limited` | `…`          | Rate limited and nothing is cached yet.                       |
+| `missing`      | `No Claude`  | The `claude` CLI was not found on `PATH`.                     |
+| `error`        | `!`          | Network or HTTP failure. Tooltip has the reason.              |
+| `unsupported`  | `!`          | Logged in some other way (API key, Bedrock, Vertex).          |
+
+Two behaviours follow from being honest about the plan. The bar shows a percentage of the limit *used*, which is what `/usage` reports, so 99% weekly is nearly spent, not nearly full. And when the CLI cannot be found, the service also searches the usual install locations (`~/.local/bin`, `~/.bun/bin`, `/usr/local/bin`, and a few others): a bar launched by the compositor often has a thinner `PATH` than an interactive shell, and "No Claude" for a CLI that is clearly installed is a bad look.
+
+The service's own interval is capped to a sensible range (1 to 60 minutes) and the widget's colour is driven by the highest window: `on_surface` below 75%, `tertiary` from 75%, `error` from 90%. A plan that is nearly spent should be obvious without reading the number.
+
+## The icon
+
+Noctalia's glyph set is Tabler only, and there is no Claude mark in it. The first version showed `sparkles`, which is a fine glyph and the wrong logo. The widget now draws the Claude starburst from an SVG asset shipped in the plugin directory.
+
+The catch is that `setImage` draws a file as-is, and `setGlyphColor` does not recolour images. So the asset carries a `%s` placeholder for its `fill`, and the widget writes a tinted copy into the plugin data directory whenever the requested colour changes:
+
+```luau
+local hex = noctalia.getColor(role) or "#ffffff"
+local tinted = dataDir .. "/claude.svg"
+if hex ~= iconColor then
+  local template = noctalia.readFile(ICON_PATH)
+  noctalia.writeFile(tinted, string.format(template, hex))
+  iconColor = hex
+end
+barWidget.setImage(tinted, false, 14)
+```
+
+If the asset or the data directory is unavailable, it falls back to the glyph instead of drawing nothing.
+
+## Verifying without a running shell
+
+Noctalia ships a lint command for plugins, and it is more useful than its name suggests: it checks the manifest, then cross-checks every declared setting against the `getConfig` calls in the entry scripts.
+
+```sh
+$ noctalia plugins lint .
+haikelz/claude-usage
+  ok
+
+0 errors, 0 warnings
+```
+
+That catches the failure mode I would otherwise hit at runtime — declaring `refresh_minutes` and then reading `refresh_min` — which the shell tolerates silently by returning nil.
+
+The rest of the loop is live. A `path` source is added once, the plugin is enabled once, and after that every edit to a `.luau` file hot-reloads. Entries can be driven over IPC without touching the widget:
+
+```sh
+noctalia msg plugin haikelz/claude-usage:service all refresh
+noctalia msg plugin haikelz/claude-usage:service all login
+```
+
+That is how the login flow was tested: send `login`, watch a terminal appear, and watch the widget move from `Log in` to percentages without a restart.
+
+## Decisions that held up
+
+**Put the side effects in the service from the first commit.** This is the decision I am most confident about. Every shortcut around it — fetching in the widget, storing state in the widget — becomes a multi-monitor bug later.
+
+**Treat foreign credential files as shared mutable state.** The token refresh is the entire risk surface of this plugin. It reads and writes a file another program owns, and a mistake logs the user out of a tool they were using. Reading it is fine; writing it needs the atomic rename, the field-level rewrite, the lock check, and a refusal path when the shape is unexpected.
+
+**Model unknown states as states.** `logged_out`, `unsupported`, and `missing` are not errors, but they are not numbers either. Giving each one a visible label made the widget explain itself, and made the code easier to reason about than a single `nil` that meant four different things.
+
+**Keep callbacks cheap.** A per-call time budget is a real constraint, not a suggestion. The `.claude.json` parsing changed because of it, and the change made the code smaller.
+
+The plugin is about 700 lines of Luau across two entries. Most of it is the parts that are not the feature: finding the CLI, keeping the login alive, respecting a rate limit whose headers I cannot read, and refusing to show a number I cannot justify. The actual feature is a `string` concatenation of two percentages.
