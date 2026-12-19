@@ -88,17 +88,23 @@ const axisLongDateFormatter = new Intl.DateTimeFormat("id-ID", {
 async function fetchMarkets() {
   isLoadingMarkets = true;
   marketsFetchError = null;
-  if (!backendApiUrl) {
-    markets = [];
-    marketsFetchError = "Konfigurasi backend API belum tersedia.";
-    isLoadingMarkets = false;
-    return;
-  }
   try {
-    const response = await api
-      .get(`${backendApiUrl}/api/v1/ihsg/markets`, { timeout: 15000 })
-      .json<{ data: MarketDataset[] }>();
-    markets = response.data;
+    const [indonesia, existing] = await Promise.allSettled([
+      api.get("/api/ihsg", { retry: 0, timeout: 7000 }).json<MarketDataset>(),
+      backendApiUrl
+        ? api
+            .get(`${backendApiUrl}/api/v1/ihsg/markets`, { timeout: 15000 })
+            .json<{ data: MarketDataset[] }>()
+        : null,
+    ]);
+    const otherMarkets = existing.status === "fulfilled" ? existing.value?.data : undefined;
+    if (indonesia.status === "fulfilled") {
+      markets = [indonesia.value, ...(otherMarkets ?? []).filter((market) => market.code !== "ID")];
+    } else if (otherMarkets) {
+      markets = otherMarkets;
+    } else {
+      throw new Error("No market feeds available");
+    }
 
     const selectedMarket = markets.find((market) => market.code === selectedMarketCode);
     if (!selectedMarket?.data.length) {

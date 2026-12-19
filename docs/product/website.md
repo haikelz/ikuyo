@@ -85,6 +85,15 @@
   hide the other provider's data.
 - `/wakatime/` redirects to `/stats/`.
 
+## Market index page
+
+- `/ihsg` shows daily history for five indexes, with the source and fetch time
+  of the selected dataset. On Cloudflare Pages, Ikuyo's `/api/ihsg` function
+  retrieves Indonesia's IHSG history from the API at `IHSG_API_URL`.
+- The other four markets keep their existing sources through `ekel-backend`.
+  If the IHSG API cannot supply usable history, the chart uses the existing
+  backend datasets, including its Indonesia dataset when available.
+
 ## Photos page
 
 - `/photos/` spans the full viewport width less the page gutters, unlike the
