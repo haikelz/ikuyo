@@ -1,7 +1,7 @@
 import { afterAll, afterEach, expect, spyOn, test } from "bun:test";
-import { onRequestGet } from "../functions/api/ihsg";
+import { onRequestGet } from "../functions/api/stock";
 
-const env = { IHSG_API_URL: "https://ihsg.example.test" };
+const env = { STOCK_API_URL: "https://ihsg.example.test" };
 
 const candle = {
   time: "2026-08-25T00:30:00+07:00",
@@ -28,7 +28,7 @@ const upstream = spyOn(globalThis, "fetch");
 afterEach(() => upstream.mockClear());
 afterAll(() => upstream.mockRestore());
 
-test("fetches fixed daily IHSG history from IHSG_API_URL and preserves exchange dates and source time", async () => {
+test("fetches fixed daily IHSG history from STOCK_API_URL and preserves exchange dates and source time", async () => {
   upstream.mockResolvedValueOnce(Response.json(history));
 
   const response = await onRequestGet({ env });
@@ -43,7 +43,7 @@ test("fetches fixed daily IHSG history from IHSG_API_URL and preserves exchange 
     label: "Indonesia",
     title: "IDX Composite (IHSG)",
     symbol: "IHSG",
-    source: "IHSG API (IHSG)",
+    source: "Stock API (IHSG)",
     fetchedAt: "2026-08-25T03:45:00Z",
     data: [
       { date: "2026-08-25", open: 8054, high: 8132, low: 7971, close: 8121.25, volume: 123_456 },

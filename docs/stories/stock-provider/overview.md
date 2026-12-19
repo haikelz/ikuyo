@@ -8,13 +8,13 @@ Yahoo Finance and Stooq and retains prior datasets if refreshes fail.
 ## Target Behavior
 
 Indonesia uses the IHSG API's daily history through an Ikuyo Pages Function. The
-function reads the API origin from `IHSG_API_URL`. It can show IHSG even if
+function reads the API origin from `STOCK_API_URL`. It can show IHSG even if
 `ekel-backend` fails, and falls back to the old feed when the API fails. Other
 markets and chart controls stay the same.
 
 ## Affected Users and Contract
 
-Visitors to `/ihsg`; see [the website contract](../../product/website.md).
+Visitors to `/stock`; see [the website contract](../../product/website.md).
 
 ## Non-Goals
 

@@ -90,7 +90,7 @@ async function fetchMarkets() {
   marketsFetchError = null;
   try {
     const [indonesia, existing] = await Promise.allSettled([
-      api.get("/api/ihsg", { retry: 0, timeout: 7000 }).json<MarketDataset>(),
+      api.get("/api/stock", { retry: 0, timeout: 7000 }).json<MarketDataset>(),
       backendApiUrl
         ? api
             .get(`${backendApiUrl}/api/v1/ihsg/markets`, { timeout: 15000 })
@@ -620,7 +620,6 @@ const gridColor03 = "var(--border)";
               bind:value={interval}
               variant="outline"
               spacing={0}
-              class="rounded-md border border-border bg-card p-0"
             >
               <ToggleGroupItem value="1M">1M</ToggleGroupItem>
               <ToggleGroupItem value="3M">3M</ToggleGroupItem>
@@ -634,7 +633,6 @@ const gridColor03 = "var(--border)";
               bind:value={mode}
               variant="outline"
               spacing={0}
-              class="rounded-md border border-border bg-card p-0"
             >
               <ToggleGroupItem value="line">Line</ToggleGroupItem>
               <ToggleGroupItem value="area">Area</ToggleGroupItem>
@@ -1031,7 +1029,6 @@ const gridColor03 = "var(--border)";
                     bind:value={interval}
                     variant="outline"
                     spacing={0}
-                    class="rounded-md border border-border bg-card p-0"
                   >
                     <ToggleGroupItem value="1M">1M</ToggleGroupItem>
                     <ToggleGroupItem value="3M">3M</ToggleGroupItem>
@@ -1045,7 +1042,6 @@ const gridColor03 = "var(--border)";
                     bind:value={mode}
                     variant="outline"
                     spacing={0}
-                    class="rounded-md border border-border bg-card p-0"
                   >
                     <ToggleGroupItem value="line">Line</ToggleGroupItem>
                     <ToggleGroupItem value="area">Area</ToggleGroupItem>

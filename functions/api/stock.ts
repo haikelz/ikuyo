@@ -1,6 +1,6 @@
-import type { IHSGPoint, MarketDataset } from "../../apps/web/src/types";
+import type { StockPoint, MarketDataset } from "../../apps/web/src/types";
 
-type Env = { IHSG_API_URL: string };
+type Env = { STOCK_API_URL: string };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -28,7 +28,7 @@ function parseMarket(payload: unknown): MarketDataset {
     throw new Error("Unexpected IHSG history metadata");
   }
 
-  const points: IHSGPoint[] = [];
+  const points: StockPoint[] = [];
   for (const candle of data.candles) {
     if (!isRecord(candle)) continue;
 
@@ -61,7 +61,7 @@ function parseMarket(payload: unknown): MarketDataset {
     label: "Indonesia",
     title: "IDX Composite (IHSG)",
     symbol: "IHSG",
-    source: "IHSG API (IHSG)",
+    source: "Stock API (IHSG)",
     fetchedAt,
     data: points,
   };
@@ -69,7 +69,7 @@ function parseMarket(payload: unknown): MarketDataset {
 
 export async function onRequestGet({ env }: { env: Env }): Promise<Response> {
   try {
-    const url = new URL("/api/history", env.IHSG_API_URL);
+    const url = new URL("/api/history", env.STOCK_API_URL);
     url.search = new URLSearchParams({ interval: "1d", period: "5y", symbol: "^JKSE" }).toString();
 
     const response = await fetch(url.href, {
@@ -83,9 +83,9 @@ export async function onRequestGet({ env }: { env: Env }): Promise<Response> {
       headers: { "Cache-Control": "public, max-age=60" },
     });
   } catch (error) {
-    console.warn("IHSG history unavailable", error);
+    console.warn("Stock history unavailable", error);
     return Response.json(
-      { error: "IHSG history unavailable" },
+      { error: "Stock history unavailable" },
       { status: 502, headers: { "Cache-Control": "no-store" } },
     );
   }

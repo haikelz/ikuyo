@@ -8,7 +8,7 @@ const defaultRoutes = [
   "/tags/linux",
   "/stats",
   "/wakatime",
-  "/ihsg",
+  "/stock",
   "/eid-al-fitr",
   "/works/longker",
   "/notes/mengapa-saya-menggunakan-linux",

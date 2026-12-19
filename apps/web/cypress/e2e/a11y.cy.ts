@@ -40,7 +40,7 @@ const routeTemplates = [
   "/about",
   "/tools",
   "/stats",
-  "/ihsg",
+  "/stock",
   "/eid-al-fitr",
   "/404",
 ];

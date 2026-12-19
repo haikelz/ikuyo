@@ -2,7 +2,7 @@
 
 ## Goal and Scope
 
-Keep IHSG updating from the IHSG API, with its origin in the `IHSG_API_URL`
+Keep IHSG updating from the IHSG API, with its origin in the `STOCK_API_URL`
 environment variable. Leave the sibling `ekel-backend` repository unchanged.
 
 ## Risk

@@ -145,9 +145,9 @@ permission.
 ## 8. Run the first manual deployment
 
 Keep the Pages project root at the repository root so Cloudflare bundles
-`functions/api/ihsg.ts` alongside `apps/web/dist`. Set the `IHSG_API_URL`
+`functions/api/stock.ts` alongside `apps/web/dist`. Set the `STOCK_API_URL`
 environment variable to the IHSG API origin in the Pages project settings. The
-built `_routes.json` invokes the function only for `/api/ihsg`. To exercise it locally after building,
+built `_routes.json` invokes the function only for `/api/stock`. To exercise it locally after building,
 run `bunx wrangler pages dev apps/web/dist` from the repository root.
 
 Open **GitHub → Actions → Deploy Cloudflare Pages → Run workflow** and select

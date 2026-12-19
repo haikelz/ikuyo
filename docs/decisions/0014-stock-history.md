@@ -16,9 +16,9 @@ and its symbol validation does not accept the chart's China and Saudi tickers.
 ## Decision
 
 Use a Cloudflare Pages Function in Ikuyo to fetch the API's five-year daily
-history. The function reads the API origin from the `IHSG_API_URL` environment
+history. The function reads the API origin from the `STOCK_API_URL` environment
 variable and requests a fixed path and query. Preserve the fetch time and each
-candle's trading date. Only `/api/ihsg` runs on Pages Functions. The HTML routes
+candle's trading date. Only `/api/stock` runs on Pages Functions. The HTML routes
 remain static, and the Svelte chart still reads the other four markets from
 `ekel-backend`. The chart uses that endpoint's Indonesia dataset if the API is
 unavailable.
@@ -35,7 +35,7 @@ unavailable.
 ## Consequences
 
 Pages deployments must include the root `functions/` directory and set
-`IHSG_API_URL`. Without it the function returns 502 and the chart uses the
+`STOCK_API_URL`. Without it the function returns 502 and the chart uses the
 existing backend. Static-only hosts such as Astro preview and the Docker image
 continue using the existing backend. The upstream caches daily history, so the
 chart may show a fetch time older than the page visit.

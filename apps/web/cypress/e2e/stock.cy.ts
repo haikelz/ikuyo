@@ -43,12 +43,12 @@ const marketResponse = {
   ],
 };
 
-const ihsgMarket = {
+const stockMarket = {
   code: "ID",
   label: "Indonesia",
   title: "IDX Composite (IHSG)",
   symbol: "IHSG",
-  source: "IHSG API (IHSG)",
+  source: "Stock API (IHSG)",
   fetchedAt: "2026-08-25T03:45:00Z",
   data: [
     { date: "2026-08-24", open: 8100, high: 8150, low: 8050, close: 8110, volume: 120_000 },
@@ -56,8 +56,8 @@ const ihsgMarket = {
   ],
 };
 
-function visitIHSG() {
-  cy.visit("/ihsg", {
+function visitStock() {
+  cy.visit("/stock", {
     onBeforeLoad(window) {
       window.addEventListener("astro:hydration-error", (event) => {
         throw (event as CustomEvent<{ error: unknown }>).detail.error;
@@ -68,42 +68,42 @@ function visitIHSG() {
 
 describe("IHSG market data", () => {
   it("prefers Ikuyo's live IHSG feed and keeps the other markets selectable", () => {
-    cy.intercept("GET", "/api/ihsg", ihsgMarket).as("ihsg");
+    cy.intercept("GET", "/api/stock", stockMarket).as("stock");
     cy.intercept("GET", "**/api/v1/ihsg/markets", {
       ...marketResponse,
       data: [
-        { ...ihsgMarket, source: "Legacy IHSG source", data: availableMarket.data },
+        { ...stockMarket, source: "Legacy stock source", data: availableMarket.data },
         availableMarket,
       ],
     });
 
-    visitIHSG();
-    cy.wait("@ihsg");
+    visitStock();
+    cy.wait("@stock");
 
-    cy.contains("IHSG API (IHSG)").should("be.visible");
+    cy.contains("Stock API (IHSG)").should("be.visible");
     cy.contains("8.177,25").should("be.visible");
-    cy.contains("Legacy IHSG source").should("not.exist");
+    cy.contains("Legacy stock source").should("not.exist");
     cy.contains("button", "Indonesia (IHSG)").click();
     cy.contains('[role="option"]', "America (GSPC)").click();
     cy.contains("7.990,00").should("be.visible");
   });
 
   it("renders live IHSG when the legacy backend fails", () => {
-    cy.intercept("GET", "/api/ihsg", ihsgMarket).as("ihsg");
+    cy.intercept("GET", "/api/stock", stockMarket).as("stock");
     cy.intercept("GET", "**/api/v1/ihsg/markets", { statusCode: 404 });
 
-    visitIHSG();
-    cy.wait("@ihsg");
+    visitStock();
+    cy.wait("@stock");
 
     cy.contains("8.177,25").should("be.visible");
     cy.contains("Gagal Memuat Data Market").should("not.exist");
   });
 
   it("falls back to an available market after a successful response", () => {
-    cy.intercept("GET", "/api/ihsg", { statusCode: 502 });
+    cy.intercept("GET", "/api/stock", { statusCode: 502 });
     cy.intercept("GET", "**/api/v1/ihsg/markets", marketResponse).as("markets");
 
-    visitIHSG();
+    visitStock();
     cy.wait("@markets");
 
     cy.contains("S&P 500").should("be.visible");
@@ -112,13 +112,13 @@ describe("IHSG market data", () => {
   });
 
   it("distinguishes unavailable provider data from a failed request", () => {
-    cy.intercept("GET", "/api/ihsg", { statusCode: 502 });
+    cy.intercept("GET", "/api/stock", { statusCode: 502 });
     cy.intercept("GET", "**/api/v1/ihsg/markets", {
       ...marketResponse,
       data: [marketResponse.data[0]],
     }).as("markets");
 
-    visitIHSG();
+    visitStock();
     cy.wait("@markets");
 
     cy.contains("Data Market Belum Tersedia").should("be.visible");

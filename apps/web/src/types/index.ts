@@ -96,7 +96,7 @@ export type EditorProps = {
   seconds: number;
 };
 
-export type IHSGPoint = {
+export type StockPoint = {
   date: string;
   open: number;
   high: number;
@@ -114,6 +114,6 @@ export type MarketDataset = {
   symbol: string;
   source: string;
   fetchedAt: string;
-  data: IHSGPoint[];
+  data: StockPoint[];
   errorMessage?: string;
 };

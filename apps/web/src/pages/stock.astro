@@ -1,5 +1,5 @@
 ---
-import IHSGChart from "@/components/svelte/IHSGChart.svelte";
+import StockChart from "@/components/svelte/StockChart.svelte";
 import PageHeader from "@/components/PageHeader.astro";
 import Layout from "@/layouts/Layout.astro";
 import { BACKEND_API_URL } from "@/utils/env";
@@ -8,8 +8,8 @@ import { BACKEND_API_URL } from "@/utils/env";
 <Layout
   title="Stock Market Index"
   description="Stock market index charts for Indonesia (IHSG), Japan, the United States, China, and Saudi Arabia, with close prices and a 20-day moving average line."
-  url="https://ekel.dev/ihsg"
-  ogImage="ihsg.png"
+  url="https://ekel.dev/stock"
+  ogImage="stock.png"
   className="max-w-7xl"
 >
   <div
@@ -22,7 +22,7 @@ import { BACKEND_API_URL } from "@/utils/env";
       Stock market indexes from selected countries.
     </PageHeader>
     <section class="w-full">
-      <IHSGChart
+      <StockChart
         client:only="svelte"
         backendApiUrl={BACKEND_API_URL}
         defaultMarketCode="ID"
