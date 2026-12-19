@@ -10,7 +10,7 @@ describe("Home machine status", () => {
     cy.wait("@status");
 
     cy.get('[data-cy="machine-status"]')
-      .should("have.attr", "data-state", "online")
+      .should("have.attr", "data-status", "online")
       .and("contain.text", "Online");
   });
 
@@ -23,8 +23,24 @@ describe("Home machine status", () => {
     cy.wait("@status");
 
     cy.get('[data-cy="machine-status"]')
-      .should("have.attr", "data-state", "offline")
+      .should("have.attr", "data-status", "offline")
       .and("contain.text", "Offline since 2 hours ago");
+  });
+
+  it("explains the status and last check-in in a dialog", () => {
+    cy.intercept("GET", "/api/status", { lastSeen: nowSeconds() - 7200, now: nowSeconds() }).as(
+      "status",
+    );
+
+    cy.visit("/");
+    cy.wait("@status");
+
+    cy.get('[data-cy="machine-status"]').click();
+    cy.get('[data-cy="machine-status-dialog"]')
+      .should("be.visible")
+      .and("contain.text", "Machine status")
+      .and("contain.text", "Last check-in")
+      .and("contain.text", "2 hours ago");
   });
 
   it("hides the status when the heartbeat endpoint fails", () => {

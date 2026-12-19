@@ -1,7 +1,15 @@
 <script lang="ts">
 import { api } from "@/configs/ky";
-import { formatSince, isOnline } from "@/utils/heartbeat";
+import { ONLINE_WINDOW_SECONDS, formatSince, isOnline } from "@/utils/heartbeat";
 import { badgeVariants } from "@ikuyo/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@ikuyo/ui/dialog";
 import { onMount } from "svelte";
 
 type StatusResponse = { lastSeen: number | null; now: number };
@@ -16,6 +24,18 @@ const elapsedSeconds = $derived(
   lastSeen === null ? 0 : Math.max(0, Math.floor((now + clockOffsetMs) / 1000) - lastSeen),
 );
 const online = $derived(isOnline(elapsedSeconds));
+const lastSeenText = $derived(
+  lastSeen === null
+    ? ""
+    : `${new Intl.DateTimeFormat("en", {
+        timeZone: "Asia/Jakarta",
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      }).format(new Date(lastSeen * 1000))} WIB`,
+);
 
 async function load() {
   try {
@@ -42,18 +62,42 @@ onMount(() => {
 </script>
 
 {#if loaded && lastSeen !== null}
-  <span
-    data-cy="machine-status"
-    data-state={online ? "online" : "offline"}
-    class={badgeVariants({
-      variant: "outline",
-      class: "h-8 border-border bg-card px-3 text-xs font-medium text-foreground shadow-xs",
-    })}
-  >
-    <span
-      class="size-1.5 rounded-full {online ? 'bg-success-foreground' : 'bg-muted-foreground'}"
-      aria-hidden="true"
-    ></span>
-    {online ? "Online" : `Offline since ${formatSince(elapsedSeconds)}`}
-  </span>
+  <Dialog>
+    <DialogTrigger
+      data-cy="machine-status"
+      data-status={online ? "online" : "offline"}
+      class={badgeVariants({
+        variant: "outline",
+        class: "h-8 cursor-pointer border-border bg-card px-3 text-xs font-medium text-foreground shadow-xs hover:bg-accent focus-visible:ring-0",
+      })}
+    >
+      <span
+        class="size-1.5 rounded-full {online ? 'bg-success-foreground' : 'bg-muted-foreground'}"
+        aria-hidden="true"
+      ></span>
+      {online ? "Online" : `Offline since ${formatSince(elapsedSeconds)}`}
+    </DialogTrigger>
+    <DialogContent data-cy="machine-status-dialog" class="sm:max-w-lg">
+      <DialogHeader class="pr-10">
+        <DialogTitle class="text-lg leading-tight">Machine status</DialogTitle>
+        <DialogDescription>
+          Whether my home machine is online right now, and when it last checked in.
+        </DialogDescription>
+      </DialogHeader>
+      <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-sm">
+        <dt class="text-muted-foreground">Status</dt>
+        <dd class="font-medium text-foreground">{online ? "Online" : "Offline"}</dd>
+        <dt class="text-muted-foreground">Last check-in</dt>
+        <dd class="text-foreground">
+          {lastSeenText}
+          <span class="block text-muted-foreground">{formatSince(elapsedSeconds)}</span>
+        </dd>
+      </dl>
+      <p class="text-sm text-muted-foreground">
+        The machine checks in every minute and counts as online while its last check-in is
+        {ONLINE_WINDOW_SECONDS / 60} minutes old or less. If it stops checking in, this status
+        shows offline with the time since its last check-in.
+      </p>
+    </DialogContent>
+  </Dialog>
 {/if}
