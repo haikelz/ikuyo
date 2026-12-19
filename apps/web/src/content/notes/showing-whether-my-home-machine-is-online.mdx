@@ -1,0 +1,80 @@
+---
+author: Haikel
+title: Showing Whether My Home Machine Is Online
+tags:
+  - astro
+  - cloudflare
+  - turso
+  - systemd
+  - heartbeat
+created_at: 2026-12-19
+description: "How the homepage status badge learns whether my home machine is online, using a heartbeat it sends every minute."
+---
+
+I wanted a small signal on the homepage that says whether my home machine is on. The site is static and runs on Cloudflare Pages, so it cannot reach into my network. The machine has to tell it. This note covers how I built that: the heartbeat, the storage, the badge, and the mistakes I made along the way.
+
+## The machine reports, the site listens
+
+A systemd user timer on the machine runs every minute. Each run sends one authenticated `POST` to `/api/status`. The function writes the current Unix time, in seconds, to a single row in Turso. When the homepage loads, it reads that row and works out the elapsed time itself.
+
+The rule is simple. A heartbeat within the last 120 seconds means online. Anything older means offline, and the badge shows how long ago the last heartbeat arrived.
+
+```ts title="apps/web/src/utils/heartbeat.ts"
+export const ONLINE_WINDOW_SECONDS = 120;
+
+export function isOnline(elapsedSeconds: number): boolean {
+  return elapsedSeconds <= ONLINE_WINDOW_SECONDS;
+}
+```
+
+The window is two minutes for a one-minute timer, so one missed beat does not flip the badge. Two missed beats do.
+
+Storing Unix seconds instead of a status string keeps the server simple. The server never decides whether the machine is online. The browser does that on every tick, so the badge keeps counting without another request.
+
+## Why Turso and not KV
+
+I could have used Workers KV. I used Turso because the deployment docs already listed its credentials, so nothing new had to be set up. The function calls Turso's HTTP pipeline endpoint with `fetch`, which means the Pages Function does not bundle a database driver.
+
+Each beat sends two statements in one request: create the table if it is missing, then upsert the row. The first beat works without a separate migration step.
+
+## Keeping the token out of sight
+
+The `POST` must carry a bearer token, or anyone could mark the machine as online. The token lives in a file that only my user can read, outside the repository. The heartbeat script passes it to `curl` through stdin, so it never appears in the process list:
+
+```sh title="scripts/heartbeat/heartbeat.sh (excerpt)"
+printf 'Authorization: Bearer %s\n' "$HEARTBEAT_TOKEN" |
+  curl -fsS --max-time 10 -o /dev/null -X POST -H @- "$HEARTBEAT_URL"
+```
+
+The timer runs that script every minute:
+
+```ini title="scripts/heartbeat/ikuyo-heartbeat.timer (excerpt)"
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=60s
+AccuracySec=5s
+```
+
+## Testing the parts that can be wrong
+
+The function has unit tests with a mocked Turso response, and the time formatting has tests at its edges: 59 and 60 seconds, 3,600 seconds, and the day and year cut-offs. A wrong boundary fails a test instead of showing up on the homepage.
+
+The browser tests intercept `/api/status` and cover three cases: online, offline two hours ago, and a failed request. When the request fails, the status badge disappears and the open-to-work badge stays where it was.
+
+## Mistakes that cost time
+
+**The Turso URL had no scheme.** My code assumed `libsql://`, but the value was a bare host. The preview log showed `Invalid URL`. The fix was to strip any scheme and build the HTTPS URL from the host. I should have checked the real format first.
+
+**Turso returned 401.** The token I had locally was rejected, and the timer failed with the same status for a few minutes. Then production started accepting beats. I checked the public endpoint with `curl` to confirm the beats were landing. I cannot say from here which change made the difference.
+
+**A component wrote the attribute I used.** I put the status on `data-state`, but the dialog trigger writes its own open or closed value there. My Cypress test read `closed` instead of `online`. Renaming the attribute to `data-status` fixed it.
+
+**An `Intl` option combination was invalid.** `timeZoneName` cannot be combined with `dateStyle` or `timeStyle`. The formatter threw a `RangeError` when the badge rendered, and Cypress reported it as an application error. I switched to explicit fields and added a fixed `WIB` label, since the timezone never changes.
+
+**A bulk rename touched a hostname.** I renamed the feature across the repository with one pattern, and the pattern also rewrote a host name in a configuration value. An API call failed, and I traced it back to the rename. Use a pattern only after checking what else it matches.
+
+## What the visitor sees
+
+The homepage shows **Online** or **Offline since 2 hours ago**, next to the open-to-work badge. Clicking the badge opens a dialog with the exact last check-in time in WIB, the elapsed time, and the rule behind the status.
+
+The main limit is that a machine cannot report that it is going offline. The timeout does that job. A clean shutdown could send one final request, but I have not built that yet.
