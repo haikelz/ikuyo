@@ -2,6 +2,7 @@
 import NoteRow from "@/components/NoteRow.astro";
 import Panel from "@/components/Panel.astro";
 import WorkRow from "@/components/WorkRow.astro";
+import MachineStatus from "@/components/svelte/MachineStatus.svelte";
 import OpenToWorkBadge from "@/components/svelte/OpenToWorkBadge.svelte";
 import Layout from "@/layouts/Layout.astro";
 import { getCollection } from "astro:content";
@@ -46,7 +47,10 @@ const latestNotes = notesList
   <div class="relative mx-auto flex w-full flex-col items-start justify-start">
     <section class="w-full pt-4 sm:pt-8">
       <h1 data-cy="name" class="sr-only">Haikel Ilham Hakim</h1>
-      <OpenToWorkBadge client:load />
+      <div class="flex flex-wrap items-center gap-2">
+        <OpenToWorkBadge client:load />
+        <MachineStatus client:load />
+      </div>
       <div class="mt-6 flex w-full max-w-full flex-col gap-6 sm:flex-row-reverse sm:items-start sm:gap-10">
         <img
           data-cy="profile-picture"

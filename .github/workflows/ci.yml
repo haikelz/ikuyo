@@ -48,8 +48,8 @@ jobs:
       - name: Lint
         run: bun run lint:biome
 
-      - name: Test the stock Pages Function
-        run: bun test tests/stock-function.test.ts
+      - name: Test the Pages Functions and utilities
+        run: bun test tests
 
       - name: Type check and build
         run: bun run --cwd apps/web build

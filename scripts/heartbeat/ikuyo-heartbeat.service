@@ -1,0 +1,7 @@
+[Unit]
+Description=Send one Ikuyo heartbeat
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/ikuyo-heartbeat.env
+ExecStart=/bin/sh %h/Projects/haikel/ikuyo/scripts/heartbeat/heartbeat.sh

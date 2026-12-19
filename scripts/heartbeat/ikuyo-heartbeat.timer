@@ -1,0 +1,11 @@
+[Unit]
+Description=Send an Ikuyo heartbeat every minute
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=60s
+AccuracySec=5s
+Unit=ikuyo-heartbeat.service
+
+[Install]
+WantedBy=timers.target
