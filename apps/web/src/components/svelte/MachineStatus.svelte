@@ -71,10 +71,16 @@ onMount(() => {
         class: "h-8 cursor-pointer border-border bg-card px-3 text-xs font-medium text-foreground shadow-xs hover:bg-accent focus-visible:ring-0",
       })}
     >
-      <span
-        class="size-1.5 rounded-full {online ? 'bg-success-foreground' : 'bg-muted-foreground'}"
-        aria-hidden="true"
-      ></span>
+      <span class="relative flex size-1.5" aria-hidden="true">
+        {#if online}
+          <span
+            class="absolute inline-flex h-full w-full animate-ping rounded-full bg-success-foreground opacity-75 motion-reduce:animate-none"
+          ></span>
+        {/if}
+        <span
+          class="relative inline-flex size-1.5 rounded-full {online ? 'bg-success-foreground' : 'bg-muted-foreground'}"
+        ></span>
+      </span>
       {online ? "Online" : `Offline since ${formatSince(elapsedSeconds)}`}
     </DialogTrigger>
     <DialogContent data-cy="machine-status-dialog" class="sm:max-w-lg">
