@@ -8,16 +8,28 @@ tags:
   - systemd
   - heartbeat
 created_at: 2026-12-19
-description: "How the homepage status badge learns whether my home machine is online, using a heartbeat it sends every minute."
+description: "How the homepage shows whether my home machine is online, using a heartbeat sent every minute and one stored timestamp."
 ---
 
-I wanted a small signal on the homepage that says whether my home machine is on. The site is static and runs on Cloudflare Pages, so it cannot reach into my network. The machine has to tell it. This note covers how I built that: the heartbeat, the storage, the badge, and the mistakes I made along the way.
+I wanted a small signal on the homepage that says whether my home machine is on. The site is static and runs on Cloudflare Pages, so it cannot reach into my network. The machine has to report to it. This note walks through the whole setup in the order to build it: the rule, the stored value, the endpoint, the timer on the machine, the badge, and the tests.
 
-## The machine reports, the site listens
+## The flow
 
-A systemd user timer on the machine runs every minute. Each run sends one authenticated `POST` to `/api/status`. The function writes the current Unix time, in seconds, to a single row in Turso. When the homepage loads, it reads that row and works out the elapsed time itself.
+The machine sends a heartbeat every minute. The site stores the time of the last one. The browser decides whether that time is recent enough.
 
-The rule is simple. A heartbeat within the last 120 seconds means online. Anything older means offline, and the badge shows how long ago the last heartbeat arrived.
+```text
+home machine (systemd timer, every 60 s)
+  │  POST /api/status with a bearer token
+  ▼
+Pages Function ── upsert ──▶ Turso (one row: last_seen)
+  ▲
+  │  GET /api/status, every 30 s
+homepage in the browser: computes "online" and "offline since" itself
+```
+
+## 1. Set the rule first
+
+The timer sends one beat per minute. A beat no older than 120 seconds means online. An older beat means offline. Both numbers live in one small module, so the server and the badge never disagree.
 
 ```ts title="apps/web/src/utils/heartbeat.ts"
 export const ONLINE_WINDOW_SECONDS = 120;
@@ -27,54 +39,146 @@ export function isOnline(elapsedSeconds: number): boolean {
 }
 ```
 
-The window is two minutes for a one-minute timer, so one missed beat does not flip the badge. Two missed beats do.
+The window is two timer intervals. One missed beat keeps the badge online. A gap longer than 120 seconds turns it offline.
 
-Storing Unix seconds instead of a status string keeps the server simple. The server never decides whether the machine is online. The browser does that on every tick, so the badge keeps counting without another request.
+The machine never announces that it is going offline, because a machine that has stopped cannot send anything. The site infers offline from the silence.
 
-## Why Turso and not KV
+## 2. Store one number
 
-I could have used Workers KV. I used Turso because the deployment docs already listed its credentials, so nothing new had to be set up. The function calls Turso's HTTP pipeline endpoint with `fetch`, which means the Pages Function does not bundle a database driver.
+The database holds one row with the Unix time, in seconds, of the latest heartbeat. The server never writes a status string. It writes the time, and every reader works out the status from it. That way the badge keeps counting between requests without asking the server again.
 
-Each beat sends two statements in one request: create the table if it is missing, then upsert the row. The first beat works without a separate migration step.
+Turso is queried through its HTTP pipeline endpoint with `fetch`, so the function bundles no database driver. `TURSO_DATABASE_URL` can hold a bare host or a URL with a scheme. The function strips the scheme and builds `https://<host>/v2/pipeline` either way.
 
-## Keeping the token out of sight
+The table is created on demand, so there is no migration step. Each request runs this before it reads or writes:
 
-The `POST` must carry a bearer token, or anyone could mark the machine as online. The token lives in a file that only my user can read, outside the repository. The heartbeat script passes it to `curl` through stdin, so it never appears in the process list:
+```sql
+CREATE TABLE IF NOT EXISTS machine_heartbeat (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  last_seen INTEGER NOT NULL
+);
+```
 
-```sh title="scripts/heartbeat/heartbeat.sh (excerpt)"
+The `CHECK (id = 1)` constraint keeps the table to one row. Each beat upserts that row with `ON CONFLICT(id) DO UPDATE`.
+
+## 3. Write the endpoint
+
+`functions/api/status.ts` has two handlers.
+
+- **POST** stores the current time and returns `204`. It returns `401` unless the request carries `Authorization: Bearer <HEARTBEAT_TOKEN>`. A missing `HEARTBEAT_TOKEN` also returns `401`, so an unset secret rejects every beat instead of accepting them all.
+- **GET** returns `{ lastSeen, now }`. `lastSeen` is `null` when no beat has ever arrived. It returns `502` if Turso fails.
+
+Both responses send `Cache-Control: no-store`, so a stale status never sits in a cache. The `now` field is the server clock. The browser uses it to correct for a visitor's wrong clock.
+
+The auth check is the whole security boundary for writes:
+
+```ts
+if (
+  !env.HEARTBEAT_TOKEN ||
+  request.headers.get("Authorization") !== `Bearer ${env.HEARTBEAT_TOKEN}`
+) {
+  return new Response(null, { status: 401, headers: noStore });
+}
+```
+
+Set three variables in Cloudflare Pages: `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` for Turso, and `HEARTBEAT_TOKEN` to check the machine's beats.
+
+Generate the heartbeat token once with `openssl rand -hex 32`. Store the same value in Pages and on the machine. A `401` from a beat means the two copies differ, or the Pages value is missing.
+
+## 4. Send the beat from the machine
+
+The machine keeps `HEARTBEAT_URL` and `HEARTBEAT_TOKEN` in `~/.config/ikuyo-heartbeat.env`. Give that file owner-only permissions with `chmod 600`.
+
+The script sends the token through stdin, so it never appears in the process list:
+
+```sh title="scripts/heartbeat/heartbeat.sh"
 printf 'Authorization: Bearer %s\n' "$HEARTBEAT_TOKEN" |
   curl -fsS --max-time 10 -o /dev/null -X POST -H @- "$HEARTBEAT_URL"
 ```
 
-The timer runs that script every minute:
+A systemd user timer runs the script. The service is `Type=oneshot`, so each run sends one beat and exits. The timer fires 30 seconds after boot, then every 60 seconds:
 
-```ini title="scripts/heartbeat/ikuyo-heartbeat.timer (excerpt)"
+```ini title="scripts/heartbeat/ikuyo-heartbeat.timer"
 [Timer]
 OnBootSec=30s
 OnUnitActiveSec=60s
 AccuracySec=5s
 ```
 
-## Testing the parts that can be wrong
+Copy `ikuyo-heartbeat.service` and `ikuyo-heartbeat.timer` into `~/.config/systemd/user/`, then enable the timer:
 
-The function has unit tests with a mocked Turso response, and the time formatting has tests at its edges: 59 and 60 seconds, 3,600 seconds, and the day and year cut-offs. A wrong boundary fails a test instead of showing up on the homepage.
+```sh
+systemctl --user daemon-reload
+systemctl --user enable --now ikuyo-heartbeat.timer
+```
 
-The browser tests intercept `/api/status` and cover three cases: online, offline two hours ago, and a failed request. When the request fails, the status badge disappears and the open-to-work badge stays where it was.
+The service file assumes the repository lives at `~/Projects/haikel/ikuyo`. Change its `ExecStart` path if your checkout lives somewhere else.
 
-## Mistakes that cost time
+Check the result in two places. The timer should show a next run within a minute, and the journal should stay quiet because `curl -f` prints nothing on success:
 
-**The Turso URL had no scheme.** My code assumed `libsql://`, but the value was a bare host. The preview log showed `Invalid URL`. The fix was to strip any scheme and build the HTTPS URL from the host. I should have checked the real format first.
+```sh
+systemctl --user list-timers ikuyo-heartbeat.timer
+journalctl --user -u ikuyo-heartbeat.service -n 5
+```
 
-**Turso returned 401.** The token I had locally was rejected, and the timer failed with the same status for a few minutes. Then production started accepting beats. I checked the public endpoint with `curl` to confirm the beats were landing. I cannot say from here which change made the difference.
+Then ask the public endpoint for the last beat. `lastSeen` should be less than a minute behind `now`:
 
-**A component wrote the attribute I used.** I put the status on `data-state`, but the dialog trigger writes its own open or closed value there. My Cypress test read `closed` instead of `online`. Renaming the attribute to `data-status` fixed it.
+```sh
+curl -s https://ekel.dev/api/status
+```
 
-**An `Intl` option combination was invalid.** `timeZoneName` cannot be combined with `dateStyle` or `timeStyle`. The formatter threw a `RangeError` when the badge rendered, and Cypress reported it as an application error. I switched to explicit fields and added a fixed `WIB` label, since the timezone never changes.
+## 5. Show the status in the browser
 
-**A bulk rename touched a hostname.** I renamed the feature across the repository with one pattern, and the pattern also rewrote a host name in a configuration value. An API call failed, and I traced it back to the rename. Use a pattern only after checking what else it matches.
+`MachineStatus.svelte` fetches `/api/status` when the page mounts and again every 30 seconds. It does two things with the response.
 
-## What the visitor sees
+First, it stores the clock difference, `data.now * 1000 - Date.now()`. Elapsed time is then measured on the server's clock, not the visitor's.
 
-The homepage shows **Online** or **Offline since 2 hours ago**, next to the open-to-work badge. Clicking the badge opens a dialog with the exact last check-in time in WIB, the elapsed time, and the rule behind the status.
+Second, it recomputes the elapsed time every second, so "Offline since" counts up without another request. The online flag comes from `isOnline` on that elapsed time.
 
-The main limit is that a machine cannot report that it is going offline. The timeout does that job. A clean shutdown could send one final request, but I have not built that yet.
+The badge sits beside the open-to-work badge. It shows a dot and one of two labels:
+
+- **Online**, with a pulsing dot that respects `prefers-reduced-motion`.
+- **Offline since 2 hours ago**, with a muted dot.
+
+Give the badge its own attribute, `data-status`. Components such as the dialog trigger already write `data-state`, so a test that reads it gets the wrong value.
+
+Clicking the badge opens a dialog with the status and the last check-in time. The time uses `timeZone: "Asia/Jakarta"` and the label `WIB` is plain text. Putting `timeZoneName` next to `dateStyle` or `timeStyle` throws, so the label stays outside the formatter.
+
+If the request fails, the badge does not render. The open-to-work badge stays where it was.
+
+## 6. Format the elapsed time
+
+`formatSince` turns seconds into a phrase with `Intl.RelativeTimeFormat`. It picks the largest unit that fits, from year down to second:
+
+```ts
+const units = [
+  { unit: "year", seconds: 365 * 86_400 },
+  { unit: "day", seconds: 86_400 },
+  { unit: "hour", seconds: 3_600 },
+  { unit: "minute", seconds: 60 },
+  { unit: "second", seconds: 1 },
+] as const;
+```
+
+The boundaries are where bugs hide, so the tests check them exactly: 59 and 60 seconds, 3,599 and 3,600, 86,399 and 86,400, and 364 days against 365 days.
+
+## 7. Test the parts that can be wrong
+
+Unit tests in `tests/status.test.ts` mock `fetch` and check the contract without a database:
+
+- A request without the token gets `401`, and Turso is never called.
+- An authorized beat stores the current Unix time in seconds, and the Turso URL and token are the ones configured.
+- A read returns the stored time with `no-store`.
+- An empty table returns `lastSeen: null`.
+- A Turso failure returns `502` with `no-store`.
+- `isOnline` is true at 120 seconds and false at 121.
+- `formatSince` produces the expected phrase at every boundary listed above.
+
+Cypress tests in `apps/web/cypress/e2e/machine-status.cy.ts` intercept `/api/status` and check four cases: online at 30 seconds, offline for two hours, the dialog contents, and a failed request that hides the badge. Run them against a built preview of the site, so the test server is the one you built.
+
+Run the unit tests with `bun test tests`.
+
+## What the visitor sees, and what it cannot tell
+
+A visitor sees **Online** while the last beat is at most two minutes old. After that they see **Offline since** and the time that has passed.
+
+Two limits follow from the design. First, the status proves that the timer on that machine reached the internet within the window. It does not prove that the rest of the home network works. Second, a machine that shuts down cannot say so. A final beat from a systemd stop hook would shorten the gap, but this setup does not include one. The timeout is the only signal for going offline.
