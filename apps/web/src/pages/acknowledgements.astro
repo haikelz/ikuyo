@@ -1,0 +1,28 @@
+---
+import PageHeader from "@/components/PageHeader.astro";
+import Layout from "@/layouts/Layout.astro";
+
+const description = "People who reported security issues in ekel.dev and were credited for it.";
+---
+
+<Layout
+  title="Acknowledgements"
+  description={description}
+  url="https://ekel.dev/acknowledgements"
+>
+  <article class="w-full">
+    <PageHeader title="Acknowledgements" eyebrow="Security">
+      Thank you to everyone who reports security issues responsibly.
+    </PageHeader>
+
+    <div class="flex flex-col gap-4 text-base leading-reading text-justify hyphens-auto text-muted-foreground">
+      <p class="m-0">
+        When a report leads to a fix, I will list the reporter here, using the name or
+        handle they choose. Reporters who want to stay anonymous will not be listed.
+      </p>
+      <p class="m-0">
+        To report an issue, read the <a class="underline" href="/policy/">security policy</a> first.
+      </p>
+    </div>
+  </article>
+</Layout>

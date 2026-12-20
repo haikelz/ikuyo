@@ -1,0 +1,76 @@
+---
+import PageHeader from "@/components/PageHeader.astro";
+import Layout from "@/layouts/Layout.astro";
+
+const description =
+  "How to report a security issue in ekel.dev or its public code, what is in scope, and what to expect after you report.";
+---
+
+<Layout
+  title="Security Policy"
+  description={description}
+  url="https://ekel.dev/policy"
+>
+  <article class="w-full">
+    <PageHeader title="Security Policy" eyebrow="Security">
+      How to report a security issue on this site.
+    </PageHeader>
+
+    <div class="flex flex-col gap-4 text-base leading-reading text-justify hyphens-auto text-muted-foreground">
+      <h2 class="mt-4 mb-0 text-lg font-medium text-foreground">Scope</h2>
+      <p class="m-0">
+        This policy covers the website at ekel.dev, its pages, the API routes under
+        ekel.dev/api, and the public source code at
+        <a class="underline" href="https://github.com/haikelz/ikuyo">github.com/haikelz/ikuyo</a>.
+      </p>
+      <p class="m-0">
+        Problems in third-party services, such as Cloudflare, Turso, ImageKit, or
+        GoatCounter, should go to that provider. I can help you reach them, but I
+        cannot fix them.
+      </p>
+
+      <h2 class="mt-4 mb-0 text-lg font-medium text-foreground">Out of scope</h2>
+      <p class="m-0">
+        Denial of service, high-volume automated scanning, spam, social engineering
+        of me or anyone else, physical attacks, and issues that need a device you do
+        not control are out of scope.
+      </p>
+
+      <h2 class="mt-4 mb-0 text-lg font-medium text-foreground">How to report</h2>
+      <p class="m-0">
+        Send your report privately through
+        <a class="underline" href="https://github.com/haikelz/ikuyo/security/advisories/new">the GitHub security advisory form</a>.
+        Please do not open a public issue or post the details anywhere public first.
+      </p>
+      <p class="m-0">Include:</p>
+      <ul class="m-0 flex list-disc flex-col gap-1 pl-6">
+        <li>The page or endpoint, and what you did to reach the problem.</li>
+        <li>What an attacker could do with it, and what data is affected.</li>
+        <li>Steps I can follow to reproduce it, and a proof of concept if you have one.</li>
+        <li>Your name or handle, if you want credit in the acknowledgements.</li>
+      </ul>
+
+      <h2 class="mt-4 mb-0 text-lg font-medium text-foreground">What to expect</h2>
+      <p class="m-0">
+        I will try to reply within seven days to confirm that I received your report.
+        I will keep you informed while I investigate and fix it. I cannot offer a
+        bug bounty payment.
+      </p>
+      <p class="m-0">
+        Please give me a reasonable time to fix the issue before you disclose it
+        publicly. I ask for 90 days from the first report, and I will tell you early
+        if I need more time.
+      </p>
+
+      <h2 class="mt-4 mb-0 text-lg font-medium text-foreground">Your good faith</h2>
+      <p class="m-0">
+        If you test in good faith, follow this policy, and avoid harm to people and
+        their data, I will not start legal action against you for that research. Do
+        not access, change, or keep other people's data. Stop and report as soon as
+        you find sensitive data.
+      </p>
+
+      <p class="m-0 text-sm">Last updated 20 December 2026.</p>
+    </div>
+  </article>
+</Layout>

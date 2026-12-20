@@ -1,0 +1,6 @@
+Contact: https://github.com/haikelz/ikuyo/security/advisories/new
+Expires: 2027-06-20T00:00:00.000Z
+Canonical: https://ekel.dev/.well-known/security.txt
+Policy: https://ekel.dev/policy/
+Acknowledgments: https://ekel.dev/acknowledgements/
+Preferred-Languages: en, id
