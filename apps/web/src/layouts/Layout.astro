@@ -113,7 +113,7 @@ const structuredData = {
 };
 const serializedStructuredData = JSON.stringify(structuredData).replace(/</g, "\\u003c");
 
-const removedFilenameGoatcounterSrc = PUBLIC_GOATCOUNTER_SRC.split(".").slice(0, 3).join(".");
+const removedFilenameGoatcounterSrc = PUBLIC_GOATCOUNTER_SRC?.split(".").slice(0, 3).join(".");
 ---
 
 <!doctype html>
@@ -183,12 +183,16 @@ const removedFilenameGoatcounterSrc = PUBLIC_GOATCOUNTER_SRC.split(".").slice(0,
       type="application/ld+json"
       set:html={serializedStructuredData}
     />
-    <script
-      is:inline
-      defer
-      data-goatcounter={removedFilenameGoatcounterSrc}
-      async
-      src={PUBLIC_GOATCOUNTER_SRC}></script>
+    {
+      PUBLIC_GOATCOUNTER_SRC && (
+        <script
+          is:inline
+          defer
+          data-goatcounter={removedFilenameGoatcounterSrc}
+          async
+          src={PUBLIC_GOATCOUNTER_SRC}></script>
+      )
+    }
     <script is:inline>
       const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
