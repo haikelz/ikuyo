@@ -105,10 +105,8 @@ export type StockPoint = {
   volume: number;
 };
 
-export type MarketCode = "ID" | "JP" | "US" | "CN" | "SA";
-
 export type MarketDataset = {
-  code: MarketCode;
+  code: "ID";
   label: string;
   title: string;
   symbol: string;

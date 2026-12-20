@@ -1,12 +1,11 @@
 <script lang="ts">
 import { api } from "@/configs/ky";
-import type { MarketCode, MarketDataset } from "@/types";
+import type { MarketDataset } from "@/types";
 import { Alert, AlertDescription, AlertTitle } from "@ikuyo/ui/alert";
 import { Badge } from "@ikuyo/ui/badge";
 import { Button } from "@ikuyo/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@ikuyo/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@ikuyo/ui/dialog";
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@ikuyo/ui/select";
 import { Separator } from "@ikuyo/ui/separator";
 import { Toggle } from "@ikuyo/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@ikuyo/ui/toggle-group";
@@ -24,15 +23,7 @@ import { onMount } from "svelte";
 type IntervalKey = "1M" | "3M" | "6M" | "1Y" | "ALL";
 type ChartMode = "line" | "area" | "candles";
 
-let {
-  backendApiUrl,
-  defaultMarketCode = "ID",
-}: {
-  backendApiUrl: string;
-  defaultMarketCode?: MarketCode;
-} = $props();
-
-let markets = $state<MarketDataset[]>([]);
+let market = $state<MarketDataset | null>(null);
 let isLoadingMarkets = $state(true);
 let marketsFetchError = $state<string | null>(null);
 
@@ -49,7 +40,6 @@ let tooltipY = $state(0);
 let isDragging = $state(false);
 let dragStartX = $state(0);
 let dragStartPanOffset = $state(0);
-let selectedMarketCode = $state<MarketCode>(defaultMarketCode);
 let dragMoved = $state(false);
 let isChartDialogOpen = $state(false);
 
@@ -89,32 +79,9 @@ async function fetchMarkets() {
   isLoadingMarkets = true;
   marketsFetchError = null;
   try {
-    const [indonesia, existing] = await Promise.allSettled([
-      api.get("/api/stock", { retry: 0, timeout: 7000 }).json<MarketDataset>(),
-      backendApiUrl
-        ? api
-            .get(`${backendApiUrl}/api/v1/ihsg/markets`, { timeout: 15000 })
-            .json<{ data: MarketDataset[] }>()
-        : null,
-    ]);
-    const otherMarkets = existing.status === "fulfilled" ? existing.value?.data : undefined;
-    if (indonesia.status === "fulfilled") {
-      markets = [indonesia.value, ...(otherMarkets ?? []).filter((market) => market.code !== "ID")];
-    } else if (otherMarkets) {
-      markets = otherMarkets;
-    } else {
-      throw new Error("No market feeds available");
-    }
-
-    const selectedMarket = markets.find((market) => market.code === selectedMarketCode);
-    if (!selectedMarket?.data.length) {
-      const availableMarket = markets.find((market) => market.data.length > 0);
-      if (availableMarket) {
-        selectedMarketCode = availableMarket.code;
-      }
-    }
+    market = await api.get("/api/stock", { retry: 0, timeout: 7000 }).json<MarketDataset>();
   } catch {
-    markets = [];
+    market = null;
     marketsFetchError = "Gagal memuat data market. Coba refresh halaman.";
   } finally {
     isLoadingMarkets = false;
@@ -240,22 +207,16 @@ function onChartKeydown(event: KeyboardEvent) {
   }
 }
 
-const emptyMarket = $derived<MarketDataset>({
-  code: selectedMarketCode,
-  label: "Market",
-  title: "Stock Market Index",
-  symbol: "--",
+const emptyMarket: MarketDataset = {
+  code: "ID",
+  label: "Indonesia",
+  title: "IDX Composite (IHSG)",
+  symbol: "IHSG",
   source: "-",
   fetchedAt: new Date().toISOString(),
   data: [],
-});
-const currentMarket = $derived(
-  markets.find((market) => market.code === selectedMarketCode) ?? markets[0] ?? emptyMarket,
-);
-
-function isMarketCode(value: string): value is MarketCode {
-  return value === "ID" || value === "JP" || value === "US" || value === "CN" || value === "SA";
-}
+};
+const currentMarket = $derived(market ?? emptyMarket);
 
 const normalized = $derived(
   (currentMarket.data ?? [])
@@ -276,12 +237,6 @@ $effect(() => {
 });
 
 $effect(() => {
-  selectedMarketCode;
-  panOffset = 0;
-  hoverIndex = null;
-});
-
-$effect(() => {
   if (!isChartDialogOpen) {
     isDragging = false;
     dragMoved = false;
@@ -289,20 +244,7 @@ $effect(() => {
 });
 
 onMount(() => {
-  const params = new URLSearchParams(window.location.search);
-  const country = (params.get("country") ?? "").toUpperCase();
-  if (isMarketCode(country)) {
-    selectedMarketCode = country;
-  }
   void fetchMarkets();
-});
-
-$effect(() => {
-  selectedMarketCode;
-  if (typeof window === "undefined") return;
-  const url = new URL(window.location.href);
-  url.searchParams.set("country", selectedMarketCode);
-  window.history.replaceState({}, "", url.toString());
 });
 
 const latest = $derived(visibleData[visibleData.length - 1] ?? null);
@@ -560,28 +502,6 @@ const gridColor03 = "var(--border)";
               {interval}
             </Badge>
           </div>
-        </div>
-        <div class="mt-3">
-          <Select type="single" bind:value={selectedMarketCode}>
-            <SelectTrigger
-              class="w-full rounded-md border-border bg-background text-foreground md:w-[260px]"
-            >
-              {currentMarket.label} ({currentMarket.symbol})
-            </SelectTrigger>
-            <SelectContent
-              class="rounded-md border-border bg-background text-foreground"
-            >
-              {#each markets as market}
-                <SelectItem
-                  value={market.code}
-                  label={`${market.label} (${market.symbol})`}
-                  class="focus:bg-muted/50 data-[highlighted]:bg-muted/50"
-                >
-                  {market.label} ({market.symbol})
-                </SelectItem>
-              {/each}
-            </SelectContent>
-          </Select>
         </div>
       </CardHeader>
 
@@ -1002,27 +922,6 @@ const gridColor03 = "var(--border)";
               <div
                 class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between"
               >
-                <Select type="single" bind:value={selectedMarketCode}>
-                  <SelectTrigger
-                    class="w-full rounded-md border-border bg-card text-foreground md:w-[280px]"
-                  >
-                    {currentMarket.label} ({currentMarket.symbol})
-                  </SelectTrigger>
-                  <SelectContent
-                    class="rounded-md border-border bg-card text-foreground"
-                  >
-                    {#each markets as market}
-                      <SelectItem
-                        value={market.code}
-                        label={`${market.label} (${market.symbol})`}
-                        class="focus:bg-muted/50 data-[highlighted]:bg-muted/50"
-                      >
-                        {market.label} ({market.symbol})
-                      </SelectItem>
-                    {/each}
-                  </SelectContent>
-                </Select>
-
                 <div class="flex flex-wrap items-center gap-2">
                   <ToggleGroup
                     type="single"
