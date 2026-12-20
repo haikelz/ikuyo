@@ -2,12 +2,9 @@ name: Deploy Cloudflare Pages
 
 on:
   workflow_dispatch:
-  # Enable only after the first manual deployment succeeds and Cloudflare's
-  # built-in Git deployments are disabled to prevent duplicate deployments.
-  # push:
-  #   branches:
-  #     - master
-  #     - dev
+    push:
+      branches:
+       - master
 
 permissions:
   contents: read
@@ -38,6 +35,7 @@ jobs:
       SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
       IMAGEKIT_PRIVATE_KEY: ${{ secrets.IMAGEKIT_PRIVATE_KEY }}
+      STOCK_API_URL: ${{ secrets.STOCK_API_URL }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
