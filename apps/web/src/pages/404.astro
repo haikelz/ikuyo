@@ -2,8 +2,8 @@
 import Layout from "@/layouts/Layout.astro";
 import PageHeader from "@/components/PageHeader.astro";
 
-const title = "404 Not Found!";
-const description = "The page that you navigate is not found!";
+const title = "Page not found";
+const description = "The page you are looking for does not exist or has moved.";
 ---
 
 <Layout title={title} description={description} ogImage="404.png" noindex>
@@ -13,12 +13,16 @@ const description = "The page that you navigate is not found!";
     </PageHeader>
     <nav class="mt-10 grid border-y border-border sm:grid-cols-2" aria-label="Recovery links">
       <a class="arrow-link border-b border-border px-0 py-6 sm:border-e sm:border-b-0 sm:px-6" href="/">
-        <span class="text-sm font-medium text-muted-foreground">Return</span>
-        <span class="mt-2 block font-medium text-foreground transition-colors group-hover:text-primary">Homepage <span aria-hidden="true" class="arrow-nudge">→</span></span>
+        <span class="flex flex-col items-start">
+          <span class="text-sm font-medium text-muted-foreground">Return</span>
+          <span class="mt-2 font-medium text-foreground">Homepage <span aria-hidden="true" class="arrow-nudge">→</span></span>
+        </span>
       </a>
       <a class="arrow-link px-0 py-6 sm:px-6" href="/works/">
-        <span class="text-sm font-medium text-muted-foreground">Explore</span>
-        <span class="mt-2 block font-medium text-foreground transition-colors group-hover:text-primary">Selected works <span aria-hidden="true" class="arrow-nudge">→</span></span>
+        <span class="flex flex-col items-start">
+          <span class="text-sm font-medium text-muted-foreground">Explore</span>
+          <span class="mt-2 font-medium text-foreground">Selected works <span aria-hidden="true" class="arrow-nudge">→</span></span>
+        </span>
       </a>
     </nav>
   </div>
