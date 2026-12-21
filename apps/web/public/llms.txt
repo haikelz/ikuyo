@@ -1,0 +1,41 @@
+# Haikel Ilham Hakim (Haikel, 海克尔)
+
+> Haikel Ilham Hakim is a product engineer in Indonesia who builds business systems, delivery infrastructure, and content-driven products with Go and TypeScript.
+
+This file lists the main pages of ekel.dev, the personal site of Haikel Ilham Hakim. The site owner wrote it to describe the site to AI agents and tools.
+
+Haikel works as a Product Engineer across business software, delivery infrastructure, and content-driven products. He is an IT Application & System Engineer at PT Indonesia Media Nusantara, starting November 2026. He is going deeper into Go, DevOps, finance, and Fiqh Muamalah principles.
+
+## Company projects
+
+- [AhsanXpress](https://ekel.dev/works/ahsanxpress/): A sharia-oriented logistics service from Bandung connecting sellers with couriers.
+- [PT Shidiq Membangun Indonesia company profile](https://ekel.dev/works/pt-shidiq-membangun-indonesia-company-profile/): Bilingual company site moved from WordPress to Astro, with a Directus CMS.
+- [SOBAT HEBAT](https://ekel.dev/works/sobat-hebat/): A tuberculosis patient system that replaced paper records at Puskesmas Pangkalbalam.
+- [SPMB Universitas Cakrawala](https://ekel.dev/works/spmb-universitas-cakrawala/): Cakrawala University's online admissions system.
+
+## Personal projects
+
+- [gtcd](https://ekel.dev/works/gtcd/): A self-hosted SvelteKit dashboard for GoatCounter analytics.
+- [Asmaul Husna API](https://ekel.dev/works/asmaul-husna-api/): A Go API serving the 99 Names of Allah with Arabic text and transliteration.
+- [Puasa Sunnah API](https://ekel.dev/works/puasa-sunnah/): An API for explaining, classifying, and scheduling voluntary fasting days in the Islamic calendar.
+- [Ryuko Matoi](https://ekel.dev/works/ryuko-matoi/): A WhatsApp bot that makes stickers, answers with AI, reads images, and sends prayer times.
+- [Jadwal Sholat](https://ekel.dev/works/jadwal-sholat/): Prayer times for your location, plus an Al-Qur'an reader and Asma'ul Husna.
+
+## Experience
+
+- [Dibimbing.id](https://ekel.dev/experiences/dibimbing/): Full-stack Engineer, September to December 2024.
+- [Linkupcareer.id](https://ekel.dev/experiences/linkupcareer/): IT Staff, April 2025 to January 2026.
+- [Puskesmas Pangkalbalam](https://ekel.dev/experiences/puskesmas-pangkalbalam/): Software Developer, March to July 2025.
+- [PT Shidiq Membangun Indonesia](https://ekel.dev/experiences/pt-shidiq-membangun-indonesia/): Web Programmer, September 2025 to November 2026.
+
+## Other pages
+
+- [About](https://ekel.dev/about/): Who Haikel is, his current work, and what he is exploring now.
+- [Works](https://ekel.dev/works/): All projects.
+- [Notes](https://ekel.dev/notes/): Technical notes.
+
+## Contact
+
+- GitHub: https://github.com/haikelz
+- GitLab: https://gitlab.com/haikelz
+- LinkedIn: https://www.linkedin.com/in/haikel/
